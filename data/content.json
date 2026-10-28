@@ -1,0 +1,51 @@
+{
+  "company": {
+    "name": "AGS",
+    "tagline": "Conseil, réalisation et accompagnement.",
+    "summary": "AGS réunit des savoir-faire complémentaires pour accompagner ses clients, de la définition du besoin jusqu'au résultat. Cette vitrine présente l'entreprise, ses domaines d'expertise et une sélection de visuels.",
+    "about": "AGS est une entreprise construite autour de compétences qui se complètent. Selon la mission, l'équipe conseille, réalise ou accompagne, avec un interlocuteur identifié et un périmètre posé dès le départ.\n\nLe travail commence par une écoute précise : le contexte, les contraintes, le résultat attendu. Ensuite viennent l'organisation, les points d'étape et la transmission. Cette page permet de comprendre qui est AGS avant le premier échange.",
+    "mission": "Mettre nos expertises au service de projets utiles, avec une exécution soignée et une relation de confiance.",
+    "vision": "Devenir l'interlocuteur que l'on recommande parce que le travail annoncé est le travail livré.",
+    "email": "",
+    "phone": "",
+    "address": ""
+  },
+  "expertises": [
+    {
+      "id": "conseil",
+      "title": "Conseil",
+      "summary": "Clarifier le besoin, le cadre et les priorités avant d'engager les moyens.",
+      "details": "Nous aidons à formuler le problème, à comparer les options et à décider d'un chemin réaliste. Le livrable est une recommandation argumentée, utile pour trancher."
+    },
+    {
+      "id": "realisation",
+      "title": "Réalisation",
+      "summary": "Conduire le travail jusqu'à un résultat tangible, dans le périmètre convenu.",
+      "details": "Une fois le cap fixé, AGS organise la mise en œuvre : planning, qualité et points d'étape. Le client sait où en est le projet et ce qui reste à faire."
+    },
+    {
+      "id": "accompagnement",
+      "title": "Accompagnement",
+      "summary": "Rester présents après la livraison pour que le résultat tienne dans la durée.",
+      "details": "Transmettre les méthodes, former les équipes concernées et ajuster ce qui doit l'être. L'objectif est que le client puisse poursuivre avec ses propres équipes."
+    }
+  ],
+  "values": [
+    {
+      "id": "clarte",
+      "title": "Clarté",
+      "description": "Dire ce que l'on fait, dans quel cadre, et à quelle échéance."
+    },
+    {
+      "id": "exigence",
+      "title": "Exigence",
+      "description": "Soigner le fond autant que la forme, du premier échange au dernier livrable."
+    },
+    {
+      "id": "proximite",
+      "title": "Proximité",
+      "description": "Travailler avec les personnes concernées, au rythme du projet."
+    }
+  ],
+  "photos": []
+}
