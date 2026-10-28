@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import { AdminStudio } from "@/components/admin/admin-studio"
 import { Container } from "@/components/container"
 import { PageFallback } from "@/components/page-fallback"
-import { requireAdmin } from "@/lib/auth"
+import { requireAdmin } from "@/lib/guard"
 import { getMessages, getSiteContent } from "@/lib/store"
 
 export default function Page() {

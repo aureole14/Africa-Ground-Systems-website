@@ -1,5 +1,4 @@
 import { cookies } from "next/headers"
-import { redirect } from "next/navigation"
 import {
   getSessionSecret,
   signSession,
@@ -13,18 +12,16 @@ export async function isAdmin() {
   const secret = getSessionSecret()
   if (!secret) return false
   const jar = await cookies()
-  return verifySession(secret, jar.get(COOKIE)?.value)
-}
-
-export async function requireAdmin() {
-  if (!(await isAdmin())) redirect("/admin/connexion")
+  const token = jar.get(COOKIE)?.value
+  if (!token) return false
+  return verifySession(secret, token, Date.now())
 }
 
 export async function setSessionCookie() {
   const secret = getSessionSecret()
   if (!secret) return false
   const jar = await cookies()
-  jar.set(COOKIE, signSession(secret), {
+  jar.set(COOKIE, signSession(secret, Date.now()), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

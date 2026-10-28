@@ -1,6 +1,7 @@
 import Link from "next/link"
+import { connection } from "next/server"
 import { Container } from "@/components/container"
-import { getSiteContent } from "@/lib/store"
+import { readContent } from "@/lib/store"
 
 const links = [
   { href: "/entreprise", label: "L'entreprise" },
@@ -10,7 +11,8 @@ const links = [
 ]
 
 export async function SiteFooter() {
-  const content = await getSiteContent()
+  await connection()
+  const content = await readContent()
   const year = new Date().getFullYear()
   const { company } = content
 

@@ -5,7 +5,7 @@ import { Container } from "@/components/container"
 import { buttonVariants } from "@/components/ui/button"
 import { Button } from "@/components/ui/button"
 import { logout } from "@/lib/actions"
-import { requireAdmin } from "@/lib/auth"
+import { requireAdmin } from "@/lib/guard"
 import { showsDevPasswordHint } from "@/lib/session"
 
 export const metadata: Metadata = {

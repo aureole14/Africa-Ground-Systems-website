@@ -3,9 +3,9 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { MenuIcon, XIcon } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useRef } from "react"
 import { Container } from "@/components/container"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 const links = [
@@ -15,13 +15,17 @@ const links = [
   { href: "/contact", label: "Contact" },
 ]
 
+function closeMenu(node: HTMLElement) {
+  node.closest("details")?.removeAttribute("open")
+}
+
 export function HeaderNav({ name }: { name: string }) {
   const pathname = usePathname()
-  const [open, setOpen] = useState(false)
+  const menuRef = useRef<HTMLDetailsElement>(null)
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false)
+      if (event.key === "Escape") menuRef.current?.removeAttribute("open")
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
@@ -32,7 +36,7 @@ export function HeaderNav({ name }: { name: string }) {
       <Container className="flex h-16 items-center justify-between gap-4">
         <Link
           href="/"
-          onClick={() => setOpen(false)}
+          onClick={(event) => closeMenu(event.currentTarget)}
           className={cn(
             "font-heading text-xl leading-none text-foreground",
             name.length <= 8 && "tracking-[0.18em]",
@@ -44,10 +48,9 @@ export function HeaderNav({ name }: { name: string }) {
           {links.map((link) => {
             const active = pathname === link.href
             return (
-                <Link
+              <Link
                 key={link.href}
                 href={link.href}
-                onClick={() => setOpen(false)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "text-sm text-muted-foreground transition-colors hover:text-foreground",
@@ -58,57 +61,56 @@ export function HeaderNav({ name }: { name: string }) {
               </Link>
             )
           })}
-          <Link
-            href="/admin"
-            onClick={() => setOpen(false)}
-            className="text-sm text-brass transition-colors hover:text-foreground"
-          >
+          <Link href="/admin" className="text-sm text-brass transition-colors hover:text-foreground">
             Espace interne
           </Link>
         </nav>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="md:hidden"
-          aria-expanded={open}
-          aria-controls="menu-mobile"
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? <XIcon /> : <MenuIcon />}
-          <span className="sr-only">{open ? "Fermer le menu" : "Ouvrir le menu"}</span>
-        </Button>
+        <details ref={menuRef} className="group md:hidden">
+          <summary
+            className={cn(
+              buttonVariants({ variant: "outline", size: "icon" }),
+              "size-11 cursor-pointer list-none marker:content-none [&::-webkit-details-marker]:hidden",
+            )}
+            aria-controls="menu-mobile"
+          >
+            <MenuIcon className="group-open:hidden" />
+            <XIcon className="hidden group-open:block" />
+            <span className="sr-only">Menu</span>
+          </summary>
+          <nav
+            id="menu-mobile"
+            className="absolute inset-x-0 top-16 border-t border-border bg-background"
+            aria-label="Pages"
+          >
+            <Container className="grid gap-1 py-3">
+              {links.map((link) => {
+                const active = pathname === link.href
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={(event) => closeMenu(event.currentTarget)}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "rounded-lg px-2 py-2 text-sm text-muted-foreground",
+                      active && "bg-muted text-foreground",
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                )
+              })}
+              <Link
+                href="/admin"
+                onClick={(event) => closeMenu(event.currentTarget)}
+                className="rounded-lg px-2 py-2 text-sm text-brass"
+              >
+                Espace interne
+              </Link>
+            </Container>
+          </nav>
+        </details>
       </Container>
-      {open ? (
-        <nav
-          id="menu-mobile"
-          className="border-t border-border bg-background md:hidden"
-          aria-label="Pages"
-        >
-          <Container className="grid gap-1 py-3">
-            {links.map((link) => {
-              const active = pathname === link.href
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "rounded-lg px-2 py-2 text-sm text-muted-foreground",
-                    active && "bg-muted text-foreground",
-                  )}
-                >
-                  {link.label}
-                </Link>
-              )
-            })}
-            <Link href="/admin" onClick={() => setOpen(false)} className="rounded-lg px-2 py-2 text-sm text-brass">
-              Espace interne
-            </Link>
-          </Container>
-        </nav>
-      ) : null}
     </header>
   )
 }

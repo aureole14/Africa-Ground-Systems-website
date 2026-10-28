@@ -44,7 +44,7 @@ const contactLimiter = createLimiter(5, 60 * 60 * 1000)
 
 function field(formData: FormData, name: string) {
   const value = formData.get(name)
-  return typeof value === "string" ? value.trim() : ""
+  return typeof value === "string" ? value.replaceAll("\r\n", "\n").trim() : ""
 }
 
 function directionFrom(formData: FormData) {

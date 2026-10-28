@@ -27,17 +27,13 @@ export function passwordsMatch(input: string, expected: string, secret: string) 
   return timingSafeEqual(left, right)
 }
 
-export function signSession(secret: string, now = Date.now()) {
+export function signSession(secret: string, now: number) {
   const exp = Math.floor(now / 1000) + WEEK_SECONDS
   const signature = createHmac("sha256", secret).update(String(exp)).digest("hex")
   return `${exp}.${signature}`
 }
 
-export function verifySession(
-  secret: string,
-  token: string | undefined,
-  now = Date.now(),
-) {
+export function verifySession(secret: string, token: string | undefined, now: number) {
   if (!token) return false
   const [exp, signature] = token.split(".")
   if (!exp || !signature || token.split(".").length !== 2) return false
