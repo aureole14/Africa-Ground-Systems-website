@@ -33,11 +33,11 @@ export async function ExpertisesPage() {
                   id={item.id}
                   className="scroll-mt-24 grid gap-4 border-t border-border pt-8 md:grid-cols-[8rem_minmax(0,1fr)]"
                 >
-                  <p className="font-heading text-3xl text-brass">
+                  <p className="font-sans text-3xl font-semibold text-brass">
                     {String(index + 1).padStart(2, "0")}
                   </p>
                   <div>
-                    <h2 className="font-heading text-3xl">{item.title}</h2>
+                    <h2 className="font-sans text-3xl font-semibold">{item.title}</h2>
                     <p className="mt-4 text-lg leading-8 text-foreground/85">{item.summary}</p>
                     {item.details ? (
                       <div className="mt-4">

@@ -24,7 +24,7 @@ export async function ContactPage() {
         <Container className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <ContactForm />
           <aside className="h-fit rounded-2xl border border-border bg-card p-6">
-            <h2 className="font-heading text-2xl">Coordonnées</h2>
+            <h2 className="font-sans text-2xl font-semibold">Coordonnées</h2>
             {hasDetails ? (
               <ul className="mt-4 grid gap-3 text-sm leading-6">
                 {company.email ? (

@@ -37,7 +37,7 @@ async function AdminFrame({ children }: { children: React.ReactNode }) {
         <Container className="flex h-16 items-center justify-between gap-3">
           <div>
             <p className="text-[11px] tracking-[0.16em] text-brass uppercase">AGS</p>
-            <p className="font-heading text-lg leading-none">Espace interne</p>
+            <p className="font-sans text-lg leading-none font-semibold">Espace interne</p>
           </div>
           <div className="flex items-center gap-2">
             <Link href="/" className={buttonVariants({ variant: "outline" })}>

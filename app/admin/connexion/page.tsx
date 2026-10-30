@@ -30,10 +30,10 @@ async function LoginScreen() {
   return (
     <div className="grid flex-1 lg:grid-cols-2">
       <section className="hidden flex-col justify-between bg-primary px-10 py-12 text-primary-foreground lg:flex">
-        <p className="font-heading text-3xl tracking-[0.2em]">AGS</p>
+        <p className="font-heading text-3xl tracking-[0.12em]">AGS</p>
         <div className="max-w-md">
           <p className="text-xs tracking-[0.18em] text-brass uppercase">Espace interne</p>
-          <p className="mt-4 font-heading text-4xl leading-tight">
+          <p className="mt-4 font-sans text-4xl leading-tight font-semibold">
             Les textes et les photos du site se publient ici.
           </p>
         </div>

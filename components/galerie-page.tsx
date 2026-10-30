@@ -20,7 +20,7 @@ export async function GaleriePage() {
         <Container>
           {photos.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
-              <p className="font-heading text-3xl">Aucune photo publiée</p>
+              <p className="font-sans text-3xl font-semibold">Aucune photo publiée</p>
               <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
                 La galerie reste vide tant qu'une image n'a pas été ajoutée dans l'espace interne.
                 Chaque photo a besoin d'un texte alternatif.

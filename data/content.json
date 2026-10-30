@@ -1,50 +1,67 @@
 {
   "company": {
     "name": "AGS",
-    "tagline": "Conseil, réalisation et accompagnement.",
-    "summary": "AGS réunit des savoir-faire complémentaires pour accompagner ses clients, de la définition du besoin jusqu'au résultat. Cette vitrine présente l'entreprise, ses domaines d'expertise et une sélection de visuels.",
-    "about": "AGS est une entreprise construite autour de compétences qui se complètent. Selon la mission, l'équipe conseille, réalise ou accompagne, avec un interlocuteur identifié et un périmètre posé dès le départ.\n\nLe travail commence par une écoute précise : le contexte, les contraintes, le résultat attendu. Ensuite viennent l'organisation, les points d'étape et la transmission. Cette page permet de comprendre qui est AGS avant le premier échange.",
-    "mission": "Mettre nos expertises au service de projets utiles, avec une exécution soignée et une relation de confiance.",
-    "vision": "Devenir l'interlocuteur que l'on recommande parce que le travail annoncé est le travail livré.",
+    "tagline": "Sols · Espaces · Avenir",
+    "summary": "AGS accompagne vos projets sportifs, paysagers, environnementaux et agricoles — de l'étude à la réalisation.",
+    "about": "Africa Ground System (AGS) façonne les sols et valorise les espaces pour des projets durables. Notre équipe réunit des expertises en infrastructures sportives, paysage, génie végétal, environnement et équipements.\n\nNous travaillons aux côtés des maîtres d'ouvrage, collectivités et acteurs privés pour concevoir, réaliser et entretenir des espaces utiles, durables et adaptés au contexte africain.",
+    "mission": "Façonner les sols, valoriser les espaces — avec des solutions durables et une expertise technique au service de l'Afrique.",
+    "vision": "Des espaces durables pour les générations futures.",
     "email": "",
     "phone": "",
     "address": ""
   },
   "expertises": [
     {
-      "id": "conseil",
-      "title": "Conseil",
-      "summary": "Clarifier le besoin, le cadre et les priorités avant d'engager les moyens.",
-      "details": "Nous aidons à formuler le problème, à comparer les options et à décider d'un chemin réaliste. Le livrable est une recommandation argumentée, utile pour trancher."
+      "id": "infrastructures-sportives",
+      "title": "Infrastructures sportives",
+      "summary": "Conception, réalisation et entretien de terrains et équipements sportifs performants.",
+      "details": "Gazons sportifs, terrains de football, golf et plateaux multisports : AGS maîtrise la préparation des sols, les systèmes de drainage et l'entretien pour des surfaces durables et sécurisées."
     },
     {
-      "id": "realisation",
-      "title": "Réalisation",
-      "summary": "Conduire le travail jusqu'à un résultat tangible, dans le périmètre convenu.",
-      "details": "Une fois le cap fixé, AGS organise la mise en œuvre : planning, qualité et points d'étape. Le client sait où en est le projet et ce qui reste à faire."
+      "id": "paysage-espaces-verts",
+      "title": "Paysage & espaces verts",
+      "summary": "Création et valorisation d'espaces paysagers pour le cadre de vie et l'image des lieux.",
+      "details": "De l'étude paysagère à la plantation, nous concevons des espaces verts adaptés au climat, à l'usage et à l'identité de chaque site."
     },
     {
-      "id": "accompagnement",
-      "title": "Accompagnement",
-      "summary": "Rester présents après la livraison pour que le résultat tienne dans la durée.",
-      "details": "Transmettre les méthodes, former les équipes concernées et ajuster ce qui doit l'être. L'objectif est que le client puisse poursuivre avec ses propres équipes."
+      "id": "pepiniere-genie-vegetal",
+      "title": "Pépinière & génie végétal",
+      "summary": "Production végétale et solutions de génie végétal pour stabiliser et végétaliser.",
+      "details": "Pépinière, sélection d'espèces adaptées et techniques de génie végétal pour protéger les sols, restaurer les milieux et accompagner vos aménagements."
+    },
+    {
+      "id": "environnement-hydraulique",
+      "title": "Environnement & hydraulique",
+      "summary": "Gestion de l'eau, drainage et solutions environnementales intégrées aux projets.",
+      "details": "Irrigation, hydraulique douce et gestion durable de l'eau : nous intégrons l'environnement dès la conception pour des ouvrages résilients."
+    },
+    {
+      "id": "materiels-equipements",
+      "title": "Matériels & équipements",
+      "summary": "Fourniture et conseil en matériels pour l'entretien et la mise en œuvre des sols.",
+      "details": "Nous conseillons et mettons à disposition des équipements adaptés aux chantiers d'aménagement, d'entretien sportif et d'espaces verts."
     }
   ],
   "values": [
     {
-      "id": "clarte",
-      "title": "Clarté",
-      "description": "Dire ce que l'on fait, dans quel cadre, et à quelle échéance."
+      "id": "solutions-durables",
+      "title": "Des solutions durables",
+      "description": "Des aménagements pensés pour durer, respectueux des sols et des ressources."
     },
     {
-      "id": "exigence",
-      "title": "Exigence",
-      "description": "Soigner le fond autant que la forme, du premier échange au dernier livrable."
+      "id": "expertise-technique",
+      "title": "Une expertise technique",
+      "description": "Des savoir-faire terrain et une exigence de qualité à chaque étape du projet."
     },
     {
-      "id": "proximite",
-      "title": "Proximité",
-      "description": "Travailler avec les personnes concernées, au rythme du projet."
+      "id": "accompagnement",
+      "title": "Un accompagnement sur mesure",
+      "description": "Une écoute précise du besoin et un suivi adapté à chaque maître d'ouvrage."
+    },
+    {
+      "id": "innovation-afrique",
+      "title": "Une innovation tournée vers l'Afrique",
+      "description": "Des solutions conçues pour les contextes africains, avec la terre au cœur des projets."
     }
   ],
   "photos": []
