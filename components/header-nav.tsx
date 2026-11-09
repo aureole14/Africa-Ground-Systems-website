@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { MenuIcon, SearchIcon, XIcon } from "lucide-react"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { BrandLogo } from "@/components/brand-logo"
 import { cn } from "@/lib/utils"
 
@@ -22,8 +22,11 @@ function closeMenu(node: HTMLElement) {
 
 export function HeaderNav({ name: _name }: { name: string }) {
   const pathname = usePathname()
+  const headerRef = useRef<HTMLElement>(null)
   const menuRef = useRef<HTMLDetailsElement>(null)
   const onHome = pathname === "/"
+  const [solid, setSolid] = useState(!onHome)
+  const light = onHome && !solid
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -33,17 +36,52 @@ export function HeaderNav({ name: _name }: { name: string }) {
     return () => window.removeEventListener("keydown", onKey)
   }, [])
 
+  useEffect(() => {
+    if (!onHome) return
+    const zones = document.querySelectorAll<HTMLElement>("[data-header]")
+    let frame = 0
+
+    const update = () => {
+      frame = 0
+      const line = (headerRef.current?.getBoundingClientRect().bottom ?? 92) + 2
+      let next = false
+      for (const zone of zones) {
+        const rect = zone.getBoundingClientRect()
+        if (rect.top <= line && rect.bottom > line) {
+          next = zone.dataset.header === "solid"
+          break
+        }
+      }
+      setSolid((current) => (current === next ? current : next))
+    }
+
+    const onScroll = () => {
+      if (frame) return
+      frame = requestAnimationFrame(update)
+    }
+
+    update()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+    }
+  }, [onHome])
+
   return (
     <header
+      ref={headerRef}
       className={cn(
-        "z-50 w-full",
-        onHome
-          ? "absolute inset-x-0 top-0 bg-transparent"
-          : "sticky top-0 border-b border-ags-brown/8 bg-ags-cream/95 backdrop-blur-md",
+        "fixed inset-x-0 top-0 z-50 w-full transition-[background-color,border-color] duration-300",
+        light
+          ? "border-b border-transparent bg-transparent"
+          : "border-b border-ags-brown/8 bg-ags-cream/95 backdrop-blur-md",
       )}
     >
       <div className="mx-auto flex h-[5.25rem] max-w-[92rem] items-center gap-4 px-5 sm:px-8 lg:h-[5.75rem] lg:gap-6 lg:px-10">
-        <BrandLogo compact variant={onHome ? "light" : "default"} className="shrink-0" />
+        <BrandLogo compact variant={light ? "light" : "default"} className="shrink-0" />
 
         <nav
           className="ml-auto hidden items-center gap-4 lg:flex xl:gap-5"
@@ -63,13 +101,13 @@ export function HeaderNav({ name: _name }: { name: string }) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative text-[0.84rem] font-medium whitespace-nowrap transition-colors xl:text-[0.9rem]",
-                  onHome
+                  light
                     ? "text-white/90 hover:text-white"
                     : "text-ags-brown/85 hover:text-ags-brown",
                   active &&
                     cn(
                       "font-semibold after:absolute after:-bottom-1.5 after:left-0 after:h-[2px] after:w-full after:rounded-full after:bg-ags-ochre",
-                      onHome ? "text-white" : "text-ags-brown",
+                      light ? "text-white" : "text-ags-brown",
                     ),
                 )}
               >
@@ -84,7 +122,7 @@ export function HeaderNav({ name: _name }: { name: string }) {
             type="button"
             className={cn(
               "hidden size-9 items-center justify-center transition md:inline-flex",
-              onHome
+              light
                 ? "text-white/85 hover:text-white"
                 : "text-ags-brown/75 hover:text-ags-brown",
             )}
@@ -97,12 +135,12 @@ export function HeaderNav({ name: _name }: { name: string }) {
             aria-label="Langue"
           >
             <span className="text-ags-ochre">FR</span>
-            <span className={onHome ? "text-white/40" : "text-ags-brown/35"}>|</span>
+            <span className={light ? "text-white/40" : "text-ags-brown/35"}>|</span>
             <button
               type="button"
               className={cn(
                 "transition",
-                onHome
+                light
                   ? "text-white/65 hover:text-white"
                   : "text-ags-brown/45 hover:text-ags-brown",
               )}
@@ -121,7 +159,7 @@ export function HeaderNav({ name: _name }: { name: string }) {
             <summary
               className={cn(
                 "flex size-10 cursor-pointer list-none items-center justify-center rounded-full marker:content-none [&::-webkit-details-marker]:hidden",
-                onHome
+                light
                   ? "bg-white/20 text-white backdrop-blur-sm"
                   : "border border-ags-brown/15 bg-white/70 text-ags-brown",
               )}

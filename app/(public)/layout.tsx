@@ -1,6 +1,8 @@
 import { Suspense } from "react"
 import { FooterFallback, SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
+import { PublicMain } from "@/components/public-main"
+import { SiteCursor } from "@/components/site-cursor"
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,10 +13,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       >
         Aller au contenu
       </a>
+      <SiteCursor />
       <SiteHeader />
-      <main id="contenu" className="flex-1">
-        {children}
-      </main>
+      <PublicMain>{children}</PublicMain>
       <Suspense fallback={<FooterFallback />}>
         <SiteFooter />
       </Suspense>
