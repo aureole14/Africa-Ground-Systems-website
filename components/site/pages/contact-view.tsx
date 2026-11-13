@@ -111,7 +111,7 @@ export function ContactView({ prefilledProjectTitle }: ContactViewProps) {
       <section className="relative min-h-[calc(100svh-var(--header-h))] flex flex-col justify-between bg-black text-white overflow-hidden pt-8 pb-8">
         {/* Fullscreen Background Video - Strategic Consultations & Landscapes */}
         <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
-          <HeroVideo src="/videos/consultation_cadrage.mp4" poster="/videos/consultation_cadrage_poster.jpg" className="w-full h-full object-cover scale-105" />
+          <HeroVideo src="/videos/consultation_cadrage-web.mp4" poster="/videos/consultation_cadrage_poster.jpg" className="w-full h-full object-cover scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/40" />
           <div className="absolute inset-0 bg-black/25" />
         </div>
