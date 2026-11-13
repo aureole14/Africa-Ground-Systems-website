@@ -5,16 +5,11 @@ import { usePathname } from "next/navigation"
 import { MenuIcon, SearchIcon, XIcon } from "lucide-react"
 import { useEffect, useRef } from "react"
 import { BrandLogo } from "@/components/brand-logo"
+import { mainNavLinks } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
 
-const links = [
-  { href: "/", label: "Accueil" },
-  { href: "/entreprise", label: "À propos" },
-  { href: "/expertises", label: "Nos expertises" },
-  { href: "/galerie", label: "Nos réalisations" },
-  { href: "/#engagements", label: "Nos engagements" },
-  { href: "/contact", label: "Contact" },
-]
+// Liste de liens partagée (header, menu mobile, footer) : voir lib/navigation.ts
+const links = mainNavLinks
 
 function closeMenu(node: HTMLElement) {
   node.closest("details")?.removeAttribute("open")

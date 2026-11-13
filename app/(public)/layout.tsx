@@ -1,6 +1,5 @@
-import { Suspense } from "react"
-import { FooterFallback, SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
+import { SiteFooterReveal } from "@/components/site/footer/site-footer-reveal"
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -12,12 +11,16 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         Aller au contenu
       </a>
       <SiteHeader />
-      <main id="contenu" className="flex-1">
+      {/* Contenu opaque qui glisse au-dessus du footer fixe (révélation au défilement). */}
+      <main
+        id="contenu"
+        className="relative z-20 flex-1 bg-background shadow-[0_30px_60px_-15px_rgba(0,0,0,0.35)]"
+      >
         {children}
       </main>
-      <Suspense fallback={<FooterFallback />}>
-        <SiteFooter />
-      </Suspense>
+      <div className="ags-page">
+        <SiteFooterReveal />
+      </div>
     </>
   )
 }

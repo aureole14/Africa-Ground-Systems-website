@@ -3,16 +3,11 @@ import { MenuIcon, XIcon } from "lucide-react"
 import { Suspense } from "react"
 import { BrandLogo } from "@/components/brand-logo"
 import { HeaderNav } from "@/components/header-nav"
+import { mainNavLinks } from "@/lib/navigation"
 import { getSiteContent } from "@/lib/store"
 
-const links = [
-  { href: "/", label: "Accueil" },
-  { href: "/entreprise", label: "À propos" },
-  { href: "/expertises", label: "Nos expertises" },
-  { href: "/galerie", label: "Nos réalisations" },
-  { href: "/#engagements", label: "Nos engagements" },
-  { href: "/contact", label: "Contact" },
-]
+// Liste de liens partagée (header, menu mobile, footer) : voir lib/navigation.ts
+const links = mainNavLinks
 
 export function HeaderFallback() {
   return (
