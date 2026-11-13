@@ -10,19 +10,31 @@ import { formatIssue } from "@/lib/format"
 import { MAX_PHOTO_BYTES } from "@/lib/images"
 import { createLimiter } from "@/lib/rate-limit"
 import {
+  applicationInputSchema,
   companySchema,
-  contactSchema,
+  contactRequestSchema,
   expertiseSchema,
   valueSchema,
 } from "@/lib/schema"
+import { CONSENT_VERSION } from "@/lib/privacy-config"
+import {
+  APPLICATION_ATTACHMENT_KINDS,
+  CONTACT_ATTACHMENT_KINDS,
+  checkAttachment,
+  MAX_APPLICATION_FILE_BYTES,
+  MAX_CONTACT_ATTACHMENT_BYTES,
+} from "@/lib/uploads"
+import { jobOffersData } from "@/data/site/careers"
 import {
   getAdminPassword,
   getSessionSecret,
   passwordsMatch,
 } from "@/lib/session"
 import {
+  addApplication,
   addExpertise,
   addMessage,
+  deleteApplication,
   addPhoto,
   addValue,
   deleteExpertise,
@@ -41,6 +53,7 @@ import * as z from "zod"
 
 const loginLimiter = createLimiter(8, 15 * 60 * 1000)
 const contactLimiter = createLimiter(5, 60 * 60 * 1000)
+const applicationLimiter = createLimiter(5, 60 * 60 * 1000)
 
 function field(formData: FormData, name: string) {
   const value = formData.get(name)
@@ -273,6 +286,11 @@ export async function removeMessage(
   }
 }
 
+/**
+ * Formulaire Contact (page /contact, issue d'ags_website).
+ * Le succès n'est renvoyé qu'après l'écriture effective du message et de
+ * son éventuelle pièce jointe.
+ */
 export async function submitContact(
   _previous: ActionState,
   formData: FormData,
@@ -284,14 +302,18 @@ export async function submitContact(
     }
   }
 
-  const input = {
-    name: field(formData, "name"),
+  const parsed = contactRequestSchema.safeParse({
+    firstName: field(formData, "firstName"),
+    lastName: field(formData, "lastName"),
+    organization: field(formData, "organization"),
     email: field(formData, "email"),
-    subject: field(formData, "subject"),
-    body: field(formData, "body"),
-  }
-
-  const parsed = contactSchema.safeParse(input)
+    phone: field(formData, "phone"),
+    country: field(formData, "country"),
+    projectLocation: field(formData, "projectLocation"),
+    projectType: field(formData, "projectType"),
+    surfaceEstimate: field(formData, "surfaceEstimate"),
+    message: field(formData, "message"),
+  })
   if (!parsed.success) {
     return { status: "error", message: formatIssue(parsed.error) }
   }
@@ -305,14 +327,136 @@ export async function submitContact(
   }
 
   try {
-    await addMessage(parsed.data)
+    const attachment = await checkAttachment(formData.get("attachment"), {
+      label: "La pièce jointe",
+      accepted: CONTACT_ATTACHMENT_KINDS,
+      maxBytes: MAX_CONTACT_ATTACHMENT_BYTES,
+    })
+    const data = parsed.data
+    await addMessage(
+      {
+        name: `${data.firstName} ${data.lastName}`.slice(0, 80),
+        email: data.email,
+        subject: (data.projectType || "Demande de contact").slice(0, 140),
+        body: data.message,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        organization: data.organization || undefined,
+        phone: data.phone || undefined,
+        country: data.country || undefined,
+        projectLocation: data.projectLocation || undefined,
+        projectType: data.projectType || undefined,
+        surfaceEstimate: data.surfaceEstimate || undefined,
+      },
+      attachment,
+    )
     contactLimiter.hit(key)
-    revalidatePath("/", "layout")
-    refresh()
+    revalidatePath("/admin")
     return {
       status: "success",
-      message: "Message reçu. Nous vous répondrons si une suite est nécessaire.",
+      message: attachment
+        ? "Demande et pièce jointe enregistrées."
+        : "Demande enregistrée.",
     }
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+/**
+ * Formulaire de candidature (page /carrieres).
+ * Le succès n'est renvoyé qu'après l'écriture effective des fichiers et de la fiche.
+ */
+export async function submitApplication(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  if (field(formData, "website")) {
+    return { status: "success", message: "Candidature reçue." }
+  }
+
+  if (formData.get("consent") !== "on") {
+    return {
+      status: "error",
+      message: "Merci d’accepter le traitement de vos données pour transmettre votre candidature.",
+    }
+  }
+
+  const parsed = applicationInputSchema.safeParse({
+    firstName: field(formData, "firstName"),
+    lastName: field(formData, "lastName"),
+    email: field(formData, "email"),
+    phone: field(formData, "phone"),
+    country: field(formData, "country"),
+    trade: field(formData, "trade"),
+    availability: field(formData, "availability"),
+    experienceYears: field(formData, "experienceYears"),
+    message: field(formData, "message"),
+  })
+  if (!parsed.success) {
+    return { status: "error", message: formatIssue(parsed.error) }
+  }
+
+  const key = parsed.data.email.toLowerCase()
+  if (applicationLimiter.blocked(key)) {
+    return {
+      status: "error",
+      message: "Plusieurs candidatures ont déjà été envoyées. Réessayez plus tard.",
+    }
+  }
+
+  // Offre visée : retrouvée côté serveur, le titre envoyé par le navigateur n'est pas utilisé.
+  const offer = jobOffersData.find((item) => item.id === field(formData, "offerId"))
+
+  try {
+    const cv = await checkAttachment(formData.get("cv"), {
+      label: "Le CV",
+      accepted: APPLICATION_ATTACHMENT_KINDS,
+      maxBytes: MAX_APPLICATION_FILE_BYTES,
+    })
+    const letter = await checkAttachment(formData.get("lettre"), {
+      label: "La lettre de motivation",
+      accepted: APPLICATION_ATTACHMENT_KINDS,
+      maxBytes: MAX_APPLICATION_FILE_BYTES,
+    })
+    const files = [
+      ...(cv ? [{ role: "cv" as const, file: cv }] : []),
+      ...(letter ? [{ role: "lettre" as const, file: letter }] : []),
+    ]
+    await addApplication(
+      {
+        ...parsed.data,
+        kind: offer ? "offre" : "spontanee",
+        offerId: offer?.id,
+        offerTitle: offer?.title,
+        consent: { accepted: true, at: new Date().toISOString(), version: CONSENT_VERSION },
+      },
+      files,
+    )
+    applicationLimiter.hit(key)
+    revalidatePath("/admin")
+    return {
+      status: "success",
+      message:
+        files.length > 0
+          ? `Candidature et ${files.length > 1 ? "pièces jointes enregistrées" : "pièce jointe enregistrée"}.`
+          : "Candidature enregistrée.",
+    }
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+export async function removeApplication(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const blocked = await denied()
+  if (blocked) return blocked
+
+  try {
+    await deleteApplication(field(formData, "id"))
+    return published("Candidature supprimée.")
   } catch (error) {
     return failure(error)
   }

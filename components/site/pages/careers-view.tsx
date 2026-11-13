@@ -3,6 +3,10 @@
 import { HeroVideo } from '@/components/site/ui/hero-video';
 import React, { useState, FormEvent } from 'react';
 import { useSiteNavigate } from '@/components/site/use-site-navigate';
+import { submitApplication } from '@/lib/actions';
+import { checkFileBeforeUpload } from '@/components/site/ui/file-check';
+import { APPLICATION_ATTACHMENT_KINDS, MAX_APPLICATION_FILE_BYTES } from '@/lib/upload-limits';
+import { privacyConfig } from '@/lib/privacy-config';
 import { BrandPatternWatermark, BrandMotifUnit } from '@/components/site/brand/brand-frieze';
 import { jobOffersData, tradeCategories, JobOffer } from '@/data/site/careers';
 import { TextReveal } from '@/components/site/ui/text-animations';
@@ -62,6 +66,11 @@ export function CareersView() {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  // Fichiers réellement transmis au serveur (CV et lettre, facultatifs) et consentement.
+  const [cvFile, setCvFile] = useState<File | null>(null);
+  const [letterFile, setLetterFile] = useState<File | null>(null);
+  const [letterName, setLetterName] = useState('');
+  const [consent, setConsent] = useState(false);
 
   const totalOffers = jobOffersData.length;
   const totalPages = Math.max(1, Math.ceil(totalOffers / OFFERS_PER_PAGE));
@@ -118,24 +127,74 @@ export function CareersView() {
     }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const pickFile = (
+    file: File | undefined,
+    label: string,
+    onValid: (file: File | null, name: string) => void,
+    input: HTMLInputElement
+  ) => {
+    if (!file) return;
+    const problem = checkFileBeforeUpload(file, {
+      label,
+      accepted: APPLICATION_ATTACHMENT_KINDS,
+      maxBytes: MAX_APPLICATION_FILE_BYTES,
+    });
+    if (problem) {
+      setErrorMessage(problem);
+      onValid(null, '');
+      input.value = '';
+      return;
+    }
+    setErrorMessage('');
+    onValid(file, file.name);
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
-
-    // Honeypot check
-    if (formData.botTrap) return;
 
     if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone) {
       setErrorMessage('Merci de renseigner tous les champs obligatoires (*).');
       return;
     }
+    if (!consent) {
+      setErrorMessage('Merci d’accepter le traitement de vos données pour transmettre votre candidature.');
+      return;
+    }
+
+    // Envoi réel : la confirmation ne s'affiche qu'après l'enregistrement
+    // de la candidature et de ses pièces jointes côté serveur.
+    const payload = new FormData();
+    payload.set('firstName', formData.firstName);
+    payload.set('lastName', formData.lastName);
+    payload.set('email', formData.email);
+    payload.set('phone', formData.phone);
+    payload.set('country', formData.country);
+    payload.set('trade', formData.trade);
+    payload.set('availability', formData.availability);
+    payload.set('experienceYears', formData.experienceYears);
+    payload.set('message', formData.message);
+    payload.set('website', formData.botTrap);
+    payload.set('consent', 'on');
+    if (selectedOffer) payload.set('offerId', selectedOffer.id);
+    if (cvFile) payload.set('cv', cvFile);
+    if (letterFile) payload.set('lettre', letterFile);
 
     setSubmitting(true);
-
-    setTimeout(() => {
+    try {
+      const result = await submitApplication(null, payload);
+      if (result?.status === 'success') {
+        setFormSubmitted(true);
+      } else {
+        setErrorMessage(result?.message ?? 'La transmission a échoué. Réessayez.');
+      }
+    } catch {
+      setErrorMessage(
+        'La transmission a échoué (connexion interrompue ou fichiers trop volumineux). Votre candidature n’a pas été enregistrée : réessayez.'
+      );
+    } finally {
       setSubmitting(false);
-      setFormSubmitted(true);
-    }, 800);
+    }
   };
 
   return (
@@ -646,6 +705,10 @@ export function CareersView() {
                         fileName: '',
                         botTrap: '',
                       });
+                      setCvFile(null);
+                      setLetterFile(null);
+                      setLetterName('');
+                      setConsent(false);
                     }}
                     className="group btn-brown-ags px-7 py-3 rounded-full text-[#512a03] hover:text-[#fff6e2] text-xs font-bold transition-all shadow-md cursor-pointer"
                   >
@@ -802,18 +865,48 @@ export function CareersView() {
                     <input
                       type="file"
                       accept=".pdf,.doc,.docx"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) {
-                          updateField('fileName', file.name);
-                        }
-                      }}
+                      onChange={(e) =>
+                        pickFile(e.target.files?.[0], 'Le CV', (file, name) => {
+                          setCvFile(file);
+                          updateField('fileName', name);
+                        }, e.target)
+                      }
                       className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                     />
                     <div className="flex flex-col items-center justify-center gap-1.5 pointer-events-none">
                       <Upload className="w-5 h-5 text-[#da8500]" />
                       <span className="text-xs font-bold text-[#512a03]">
-                        {formData.fileName ? formData.fileName : 'Cliquez pour sélectionner votre CV (max 10 Mo)'}
+                        {formData.fileName ? formData.fileName : 'Cliquez pour sélectionner votre CV (max 5 Mo)'}
+                      </span>
+                      <span className="text-[11px] text-[#6b5f54]">
+                        Formats acceptés : PDF, DOC, DOCX
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Lettre de motivation (facultative) — même présentation que le champ CV */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#512a03] mb-1.5 font-display">
+                    Lettre de motivation (PDF, DOCX — facultative)
+                  </label>
+                  <div className="relative border-2 border-dashed border-[#e6dfd5] hover:border-[#da8500] rounded-xl p-4 bg-[#faf8f5] text-center transition-colors">
+                    <input
+                      type="file"
+                      accept=".pdf,.doc,.docx"
+                      aria-label="Lettre de motivation (facultative)"
+                      onChange={(e) =>
+                        pickFile(e.target.files?.[0], 'La lettre de motivation', (file, name) => {
+                          setLetterFile(file);
+                          setLetterName(name);
+                        }, e.target)
+                      }
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                    <div className="flex flex-col items-center justify-center gap-1.5 pointer-events-none">
+                      <Upload className="w-5 h-5 text-[#da8500]" />
+                      <span className="text-xs font-bold text-[#512a03]">
+                        {letterName ? letterName : 'Cliquez pour sélectionner votre lettre (max 5 Mo)'}
                       </span>
                       <span className="text-[11px] text-[#6b5f54]">
                         Formats acceptés : PDF, DOC, DOCX
@@ -834,6 +927,31 @@ export function CareersView() {
                     placeholder="Présentez brièvement vos réalisations, chantiers précédents et motivations à rejoindre AGS..."
                     className="form-control-ags w-full px-4 py-2.5 text-sm"
                   />
+                </div>
+
+                {/* Consentement obligatoire — texte et mention à valider par AGS (lib/privacy-config.ts) */}
+                <div className="space-y-1.5">
+                  <label className="flex items-start gap-3 text-xs sm:text-sm text-[#4a3a2c] font-body cursor-pointer">
+                    <input
+                      type="checkbox"
+                      name="consent"
+                      required
+                      checked={consent}
+                      onChange={(e) => {
+                        setConsent(e.target.checked);
+                        if (e.target.checked) setErrorMessage('');
+                      }}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#da8500] cursor-pointer"
+                    />
+                    <span>
+                      {privacyConfig.consentLabel} <span className="text-[#da8500]">*</span>
+                    </span>
+                  </label>
+                  {privacyConfig.applicationNotice && (
+                    <p className="pl-7 text-[11px] text-[#6b5f54] font-body leading-relaxed">
+                      {privacyConfig.applicationNotice}
+                    </p>
+                  )}
                 </div>
 
                 {errorMessage && (

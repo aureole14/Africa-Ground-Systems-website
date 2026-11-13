@@ -3,6 +3,9 @@
 import { HeroVideo } from '@/components/site/ui/hero-video';
 import React, { useState, FormEvent } from 'react';
 import { useSiteNavigate } from '@/components/site/use-site-navigate';
+import { submitContact } from '@/lib/actions';
+import { checkFileBeforeUpload } from '@/components/site/ui/file-check';
+import { CONTACT_ATTACHMENT_KINDS, MAX_CONTACT_ATTACHMENT_BYTES } from '@/lib/upload-limits';
 import {
   BrandFrieze,
   BrandCardLiseret,
@@ -33,6 +36,8 @@ export function ContactView({ prefilledProjectTitle }: ContactViewProps) {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  // Fichier réellement transmis au serveur (et non plus seulement son nom).
+  const [attachment, setAttachment] = useState<File | null>(null);
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -57,24 +62,45 @@ export function ContactView({ prefilledProjectTitle }: ContactViewProps) {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
-
-    // Honeypot check
-    if (formData.botTrap) return;
 
     if (!formData.firstName || !formData.lastName || !formData.email || !formData.message) {
       setErrorMessage('Merci de compléter tous les champs obligatoires (*).');
       return;
     }
 
-    setSubmitting(true);
+    // Envoi réel : la confirmation ne s'affiche qu'après l'enregistrement côté serveur.
+    const payload = new FormData();
+    payload.set('firstName', formData.firstName);
+    payload.set('lastName', formData.lastName);
+    payload.set('organization', formData.organization);
+    payload.set('email', formData.email);
+    payload.set('phone', formData.phone);
+    payload.set('country', formData.country);
+    payload.set('projectLocation', formData.projectLocation);
+    payload.set('projectType', formData.projectType);
+    payload.set('surfaceEstimate', formData.surfaceEstimate);
+    payload.set('message', formData.message);
+    payload.set('website', formData.botTrap);
+    if (attachment) payload.set('attachment', attachment);
 
-    setTimeout(() => {
+    setSubmitting(true);
+    try {
+      const result = await submitContact(null, payload);
+      if (result?.status === 'success') {
+        setFormSubmitted(true);
+      } else {
+        setErrorMessage(result?.message ?? 'La transmission a échoué. Réessayez.');
+      }
+    } catch {
+      setErrorMessage(
+        'La transmission a échoué (connexion interrompue ou fichier trop volumineux). Votre demande n’a pas été enregistrée : réessayez.'
+      );
+    } finally {
       setSubmitting(false);
-      setFormSubmitted(true);
-    }, 800);
+    }
   };
 
   return (
@@ -283,6 +309,7 @@ export function ContactView({ prefilledProjectTitle }: ContactViewProps) {
                             attachmentName: '',
                             botTrap: '',
                           });
+                          setAttachment(null);
                         }}
                         className="px-7 py-3 rounded-full bg-[#512a03] text-white text-xs font-bold hover:bg-[#371b02] active:scale-95 transition-all shadow-md cursor-pointer"
                       >
@@ -472,6 +499,20 @@ export function ContactView({ prefilledProjectTitle }: ContactViewProps) {
                           onChange={(e) => {
                             const file = e.target.files?.[0];
                             if (file) {
+                              const problem = checkFileBeforeUpload(file, {
+                                label: 'La pièce jointe',
+                                accepted: CONTACT_ATTACHMENT_KINDS,
+                                maxBytes: MAX_CONTACT_ATTACHMENT_BYTES,
+                              });
+                              if (problem) {
+                                setErrorMessage(problem);
+                                setAttachment(null);
+                                updateField('attachmentName', '');
+                                e.target.value = '';
+                                return;
+                              }
+                              setErrorMessage('');
+                              setAttachment(file);
                               updateField('attachmentName', file.name);
                             }
                           }}

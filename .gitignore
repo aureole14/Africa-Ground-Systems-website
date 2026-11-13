@@ -37,6 +37,9 @@ yarn-error.log*
 # contenu local
 data/*.tmp
 /data/messages.json
+/data/applications.json
+# pièces jointes privées (contact, candidatures)
+/data/private/
 
 # vercel
 .vercel

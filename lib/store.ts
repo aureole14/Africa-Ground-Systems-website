@@ -9,7 +9,11 @@ import {
   MAX_PHOTO_BYTES,
 } from "@/lib/images"
 import { moveItem } from "@/lib/order"
+import { getPrivateFileStore } from "@/lib/private-files"
+import { ANTIVIRUS_ENABLED, type CheckedAttachment } from "@/lib/uploads"
 import {
+  applicationSchema,
+  applicationsSchema,
   companySchema,
   expertiseSchema,
   LIMITS,
@@ -18,8 +22,9 @@ import {
   photoSchema,
   siteContentSchema,
   valueSchema,
+  type Application,
+  type Attachment,
   type Company,
-  type ContactInput,
   type ContactMessage,
   type Expertise,
   type Photo,
@@ -30,6 +35,7 @@ import {
 const dataDir = path.join(process.cwd(), "data")
 const contentPath = path.join(dataDir, "content.json")
 const messagesPath = path.join(dataDir, "messages.json")
+const applicationsPath = path.join(dataDir, "applications.json")
 const uploadsDir = path.join(process.cwd(), "public", "uploads")
 
 let chain: Promise<void> = Promise.resolve()
@@ -304,31 +310,182 @@ export function movePhoto(id: string, direction: -1 | 1) {
   })
 }
 
-export function addMessage(input: ContactInput) {
+type NewMessage = Omit<ContactMessage, "id" | "createdAt" | "attachment">
+
+/** Écrit les pièces jointes d'une fiche ; supprime celles déjà écrites en cas d'échec. */
+async function storeAttachments(
+  space: "messages" | "candidatures",
+  recordId: string,
+  files: CheckedAttachment[],
+): Promise<Attachment[]> {
+  const store = getPrivateFileStore()
+  const written: Attachment[] = []
+  try {
+    for (const file of files) {
+      const id = randomBytes(16).toString("hex")
+      const key = `${space}/${recordId}/${id}.${file.kind}`
+      await store.write(key, file.bytes)
+      written.push({
+        id,
+        kind: file.kind,
+        originalName: file.originalName,
+        size: file.size,
+        key,
+        scanned: ANTIVIRUS_ENABLED,
+      })
+    }
+    return written
+  } catch (error) {
+    await removeAttachments(written)
+    throw error
+  }
+}
+
+async function removeAttachments(attachments: Pick<Attachment, "key">[]) {
+  const store = getPrivateFileStore()
+  for (const attachment of attachments) {
+    await store.remove(attachment.key).catch((error) => {
+      console.error("Suppression d'une pièce jointe impossible", attachment.key, error)
+    })
+  }
+}
+
+/**
+ * Enregistre un message de contact et, le cas échéant, sa pièce jointe.
+ * La promesse ne se résout qu'une fois le fichier ET le message écrits.
+ */
+export function addMessage(input: NewMessage, attachment?: CheckedAttachment | null) {
   return withLock(async () => {
     const messages = await readMessages()
-    const message = messageSchema.parse({
-      ...input,
-      id: uniqueId(
-        input.name,
-        messages.map((item) => item.id),
-      ),
-      createdAt: new Date().toISOString(),
-    })
-    const next = [message, ...messages].slice(0, LIMITS.messages)
-    await writeMessages(next)
+    const id = uniqueId(
+      input.name,
+      messages.map((item) => item.id),
+    )
+    const stored = attachment ? await storeAttachments("messages", id, [attachment]) : []
+    try {
+      const message = messageSchema.parse({
+        ...input,
+        id,
+        createdAt: new Date().toISOString(),
+        attachment: stored[0],
+      })
+      const all = [message, ...messages]
+      const next = all.slice(0, LIMITS.messages)
+      await writeMessages(next)
+      // Messages les plus anciens retirés par la limite : leurs fichiers aussi.
+      await removeAttachments(all.slice(LIMITS.messages).flatMap((item) => item.attachment ?? []))
+      return message
+    } catch (error) {
+      await removeAttachments(stored)
+      throw error
+    }
   })
 }
 
 export function deleteMessage(id: string) {
   return withLock(async () => {
     const messages = await readMessages()
-    const next = messages.filter((item) => item.id !== id)
-    if (next.length === messages.length) {
+    const removed = messages.find((item) => item.id === id)
+    if (!removed) {
       throw new ContentError("Ce message n'existe plus.")
     }
-    await writeMessages(next)
+    await writeMessages(messages.filter((item) => item.id !== id))
+    await removeAttachments(removed.attachment ? [removed.attachment] : [])
   })
 }
 
-export type { Company, ContactMessage, Expertise, Photo, SiteContent, CompanyValue }
+export async function readApplications(): Promise<Application[]> {
+  try {
+    const parsed = await readJson(applicationsPath)
+    const result = applicationsSchema.safeParse(parsed)
+    if (!result.success) {
+      throw new ContentError("Le fichier des candidatures est illisible.")
+    }
+    return result.data
+  } catch (error) {
+    if (error instanceof ContentError) throw error
+    return []
+  }
+}
+
+export async function getApplications() {
+  await connection()
+  return readApplications()
+}
+
+async function writeApplications(applications: Application[]) {
+  const parsed = applicationsSchema.parse(applications)
+  await mkdir(dataDir, { recursive: true })
+  const temporary = `${applicationsPath}.tmp`
+  await writeFile(temporary, `${JSON.stringify(parsed, null, 2)}\n`, "utf8")
+  await rename(temporary, applicationsPath)
+}
+
+type NewApplication = Omit<Application, "id" | "createdAt" | "files">
+
+/**
+ * Enregistre une candidature et ses pièces jointes (CV, lettre).
+ * La promesse ne se résout qu'une fois les fichiers ET la fiche écrits.
+ * Les candidatures ne sont jamais supprimées automatiquement.
+ */
+export function addApplication(
+  input: NewApplication,
+  files: { role: "cv" | "lettre"; file: CheckedAttachment }[],
+) {
+  return withLock(async () => {
+    const applications = await readApplications()
+    if (applications.length >= LIMITS.applications) {
+      throw new ContentError(
+        "Le service de candidature ne peut pas enregistrer de nouvelle demande pour le moment. Réessayez plus tard.",
+      )
+    }
+    const id = uniqueId(
+      `${input.firstName} ${input.lastName}`,
+      applications.map((item) => item.id),
+    )
+    const stored = await storeAttachments(
+      "candidatures",
+      id,
+      files.map((item) => item.file),
+    )
+    try {
+      const application = applicationSchema.parse({
+        ...input,
+        id,
+        createdAt: new Date().toISOString(),
+        files: stored.map((attachment, index) => ({ ...attachment, role: files[index].role })),
+      })
+      await writeApplications([application, ...applications])
+      return application
+    } catch (error) {
+      await removeAttachments(stored)
+      throw error
+    }
+  })
+}
+
+export function deleteApplication(id: string) {
+  return withLock(async () => {
+    const applications = await readApplications()
+    const removed = applications.find((item) => item.id === id)
+    if (!removed) throw new ContentError("Cette candidature n'existe plus.")
+    await writeApplications(applications.filter((item) => item.id !== id))
+    await removeAttachments(removed.files)
+  })
+}
+
+/** Retrouve une pièce jointe enregistrée (téléchargement administrateur). */
+export async function findAttachment(
+  space: "messages" | "candidatures",
+  recordId: string,
+  fileId: string,
+): Promise<Attachment | null> {
+  if (space === "messages") {
+    const message = (await readMessages()).find((item) => item.id === recordId)
+    return message?.attachment?.id === fileId ? message.attachment : null
+  }
+  const application = (await readApplications()).find((item) => item.id === recordId)
+  return application?.files.find((file) => file.id === fileId) ?? null
+}
+
+export type { Application, Company, ContactMessage, Expertise, Photo, SiteContent, CompanyValue }

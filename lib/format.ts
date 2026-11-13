@@ -17,6 +17,17 @@ const FIELD_LABELS: Record<string, string> = {
   caption: "La légende",
   subject: "Le sujet",
   body: "Le message",
+  firstName: "Le prénom",
+  lastName: "Le nom",
+  organization: "L'entreprise",
+  country: "Le pays",
+  projectLocation: "La localisation du projet",
+  projectType: "Le type de projet",
+  surfaceEstimate: "La surface estimée",
+  message: "Le message",
+  trade: "La spécialité",
+  availability: "La disponibilité",
+  experienceYears: "L'expérience",
 }
 
 export function formatIssue(error: z.ZodError) {

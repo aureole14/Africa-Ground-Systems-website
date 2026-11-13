@@ -60,13 +60,43 @@ Le détail est dans [CONTRIBUTING.md](CONTRIBUTING.md).
 2. Chacune crée une branche (`feature/…` pour le code, `contenu/…` pour les textes et les photos).
 3. La pull request vers `main` est relue, la vérification automatique passe, puis la branche est fusionnée.
 
-Les messages envoyés par le formulaire de contact restent dans `data/messages.json` sur la machine qui fait tourner le site. Ce fichier est ignoré par Git, comme le mot de passe.
+Les messages et candidatures envoyés depuis le site restent sur la machine qui fait tourner le site (voir « Pièces jointes et candidatures »). Ces fichiers sont ignorés par Git, comme le mot de passe.
 
 ## Pages
 
 - `/` accueil
-- `/entreprise` présentation, mission, vision, valeurs
-- `/expertises` domaines
-- `/galerie` photos
-- `/contact` formulaire
-- `/admin` publication des textes, domaines, valeurs, photos et lecture des messages
+- `/a-propos` histoire, vision et méthode
+- `/expertises` pôles techniques (sport, paysage & environnement, matériels & équipements)
+- `/realisations` réalisations et fiches projet
+- `/engagements` engagements qualité, environnement, sécurité, transmission
+- `/carrieres` offres d'emploi et candidature (CV, lettre de motivation)
+- `/contact` demande de projet (pièce jointe possible)
+- `/admin` espace interne : messages, candidatures et pièces jointes ; anciennes rubriques de contenu
+
+Les anciennes adresses `/entreprise` et `/galerie` redirigent vers `/a-propos` et `/realisations`.
+
+Les pages À propos à Contact et le footer proviennent de la version réalisée avec Google AI Studio (`ags_website`), intégrée au projet. Leurs composants sont dans `components/site/` et leurs données dans `data/site/`. Depuis cette fusion, les onglets Présentation, Expertises, Valeurs et Photos de l'espace interne ne sont plus affichés sur le site public (un avertissement le rappelle dans chaque onglet).
+
+## Pièces jointes et candidatures
+
+Les formulaires Contact et Carrières enregistrent réellement les demandes : la confirmation ne s'affiche qu'après l'écriture de la fiche et de ses fichiers.
+
+| Élément | Emplacement (développement) |
+| --- | --- |
+| Messages de contact | `data/messages.json` |
+| Candidatures | `data/applications.json` |
+| Pièces jointes | `data/private/` (jamais servi publiquement) |
+
+Ces trois emplacements sont ignorés par Git. Les fichiers ne se téléchargent que depuis l'espace interne, par un administrateur connecté (`/admin/fichiers/…`), toujours en pièce jointe.
+
+Contrôles appliqués : type réel reconnu par la signature du fichier (et non par son nom), extension cohérente, taille limitée (Contact : 25 Mo ; CV et lettre : 5 Mo chacun), nom de fichier aléatoire sur le disque. Formats : PDF, DOC, DOCX, DWG, JPG, PNG pour le contact ; PDF, DOC, DOCX pour les candidatures.
+
+### Avant la mise en production
+
+Le système n'est **pas prêt pour la production** tant que ces points ne sont pas réglés :
+
+1. **Persistance.** Sur un hébergeur à disque éphémère (Render, conteneurs…), `data/*.json` et `data/private/` sont effacés à chaque redéploiement. Il faut soit un volume persistant (`PRIVATE_STORAGE_DIR` pointant dessus, `PRIVATE_STORAGE_PERSISTENT=true`, et le dossier `data/` lui aussi sur ce volume), soit une base de données et un stockage d'objets (S3, R2…). Le stockage des fichiers passe par une interface unique, `lib/private-files.ts`, où ajouter le pilote retenu.
+2. **Antivirus.** Reconnaître le format ne garantit pas l'innocuité d'un fichier (macros dans un DOC, PDF ou DWG piégé). Brancher une analyse antivirus dans `scanAttachment` (`lib/uploads.ts`) avant l'ouverture au public.
+3. **Données personnelles.** La durée de conservation des candidatures, la mention d'information et le libellé définitif de la case de consentement sont à fournir et valider par AGS dans `lib/privacy-config.ts`. Le libellé actuel est provisoire.
+
+L'espace interne affiche ces points tant qu'ils ne sont pas réglés.

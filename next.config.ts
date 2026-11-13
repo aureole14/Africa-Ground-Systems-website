@@ -13,7 +13,9 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: {
-      bodySizeLimit: "6mb",
+      // Pièce jointe Contact jusqu'à 25 Mo (+ marge multipart) ;
+      // candidatures : 2 fichiers de 5 Mo. Photos admin : 5 Mo.
+      bodySizeLimit: "26mb",
     },
   },
   turbopack: {
