@@ -1,17 +1,21 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
-import { ContactPage } from "@/components/contact-page"
-import { PageFallback } from "@/components/page-fallback"
+import { ContactView } from "@/components/site/pages/contact-view"
+import { ContactViewWithQuery } from "@/components/site/pages/contact-view-with-query"
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Écrire à AGS.",
+  description:
+    "Parlez de votre projet avec AGS : demande de devis, étude de sol, aménagement sportif ou paysager.",
 }
 
 export default function Page() {
   return (
-    <Suspense fallback={<PageFallback />}>
-      <ContactPage />
-    </Suspense>
+    <div className="ags-page">
+      {/* Le titre d'un projet peut être transmis par ?projet= (fiche Réalisations). */}
+      <Suspense fallback={<ContactView />}>
+        <ContactViewWithQuery />
+      </Suspense>
+    </div>
   )
 }

@@ -1,17 +1,16 @@
 import type { Metadata } from "next"
-import { Suspense } from "react"
-import { ExpertisesPage } from "@/components/expertises-page"
-import { PageFallback } from "@/components/page-fallback"
+import { ExpertisesView } from "@/components/site/pages/expertises-view"
 
 export const metadata: Metadata = {
-  title: "Expertises",
-  description: "Les domaines d'expertise publiés par AGS.",
+  title: "Nos expertises",
+  description:
+    "Infrastructures sportives, paysage & environnement, matériels & équipements : les pôles techniques d'AGS.",
 }
 
 export default function Page() {
   return (
-    <Suspense fallback={<PageFallback />}>
-      <ExpertisesPage />
-    </Suspense>
+    <div className="ags-page">
+      <ExpertisesView />
+    </div>
   )
 }
