@@ -3,7 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { PlayIcon } from "lucide-react"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 
 export type HeroSlide = {
@@ -46,8 +46,11 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const busyRef = useRef(false)
   const mountedRef = useRef(true)
 
-  indexRef.current = index
-  frontRef.current = front
+  // Synchronise les refs après chaque rendu validé (et non pendant le rendu).
+  useLayoutEffect(() => {
+    indexRef.current = index
+    frontRef.current = front
+  }, [index, front])
 
   const layers = useCallback(() => [layer0.current, layer1.current] as const, [])
 
