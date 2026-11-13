@@ -11,7 +11,7 @@ const links = mainNavLinks
 
 export function HeaderFallback() {
   return (
-    <header className="absolute inset-x-0 top-0 z-50 bg-transparent">
+    <header className="fixed inset-x-0 top-0 z-50 bg-transparent">
       <div className="mx-auto flex h-[4.75rem] max-w-[92rem] items-center justify-between gap-6 px-5 sm:px-8 lg:h-[5.5rem] lg:px-10">
         <BrandLogo compact variant="light" />
         <nav className="hidden items-center gap-6 xl:flex" aria-label="Pages">

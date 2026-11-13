@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useIsClient } from '@/components/site/ui/use-is-client';
 import { JobOffer } from '@/data/site/careers';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   X,
   MapPin,

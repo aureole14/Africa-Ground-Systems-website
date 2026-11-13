@@ -11,7 +11,7 @@ import { BrandPatternWatermark, BrandMotifUnit } from '@/components/site/brand/b
 import { jobOffersData, tradeCategories, JobOffer } from '@/data/site/careers';
 import { TextReveal } from '@/components/site/ui/text-animations';
 import { JobOfferModal } from '@/components/site/ui/job-offer-modal';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Briefcase,
   MapPin,
