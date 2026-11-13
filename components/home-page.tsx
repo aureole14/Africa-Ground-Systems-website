@@ -162,7 +162,7 @@ export async function HomePage() {
           <div data-motion="up" style={settle(34)}>
             <Link
               href="/contact"
-              className="mt-8 inline-flex h-12 items-center rounded-full bg-ags-ochre px-6 text-sm font-semibold text-white transition hover:bg-[#c77700]"
+              className="btn-primary-ags mt-8 inline-flex h-12 items-center rounded-full px-6 text-sm"
             >
               Parlez de votre projet
             </Link>

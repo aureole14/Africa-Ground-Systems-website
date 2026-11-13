@@ -221,7 +221,7 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
             <div className="mt-8">
               <Link
                 href={slide.href}
-                className="inline-flex h-11 items-center rounded-full bg-ags-ochre px-5 text-sm font-semibold text-white transition hover:bg-[#c77700]"
+                className="btn-primary-ags inline-flex h-11 items-center rounded-full px-5 text-sm"
               >
                 Découvrir cette expertise
               </Link>

@@ -202,7 +202,7 @@ export function CareersView() {
       {/* =========================================================================
           FULLSCREEN VIDEO HERO (Punchy Title, Clean Floating Citation)
           ========================================================================= */}
-      <section className="relative min-h-[calc(100svh-var(--header-h))] flex flex-col justify-between bg-black text-white overflow-hidden pt-8 pb-8">
+      <section data-header="overlay" className="relative min-h-svh flex flex-col justify-between bg-black text-white overflow-hidden pt-[calc(var(--header-h)+2rem)] pb-8">
         {/* Fullscreen Background Video - Teams & Engineering Works */}
         <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
           <HeroVideo src="/videos/careers_engineering-web.mp4" poster="/videos/careers_engineering_poster.jpg" className="w-full h-full object-cover scale-105" />
@@ -485,7 +485,7 @@ export function CareersView() {
                             <button
                               type="button"
                               onClick={() => setDetailOffer({ offer, number: offerNumber })}
-                              className="w-full sm:w-auto lg:min-w-[205px] px-5 py-2.5 rounded-full border border-[#e6dfd5] bg-[#faf8f5] text-[#512a03] hover:border-[#da8500] hover:bg-[#fff6e2]/70 text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                              className="btn-secondary-ags w-full sm:w-auto lg:min-w-[205px] px-5 py-2.5 rounded-full border border-[#e6dfd5] bg-[#faf8f5] text-[#512a03] hover:border-[#da8500] hover:bg-[#fff6e2]/70 text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                             >
                               <Eye className="w-3.5 h-3.5 text-[#da8500]" />
                               <span>Voir les détails</span>
@@ -522,7 +522,7 @@ export function CareersView() {
                           type="button"
                           onClick={() => handleGoToOfferPage(safePageIndex - 1)}
                           disabled={safePageIndex === 0}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#e6dfd5] bg-white text-[#512a03] hover:border-[#da8500] hover:bg-[#fff6e2]/50 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                          className="btn-secondary-ags inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#e6dfd5] bg-white text-[#512a03] hover:border-[#da8500] hover:bg-[#fff6e2]/50 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <ArrowLeft className="w-3.5 h-3.5 text-[#da8500]" />
                           <span>Précédent</span>
@@ -560,7 +560,7 @@ export function CareersView() {
                           type="button"
                           onClick={() => handleGoToOfferPage(safePageIndex + 1)}
                           disabled={safePageIndex >= totalPages - 1}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#e6dfd5] bg-white text-[#512a03] hover:border-[#da8500] hover:bg-[#fff6e2]/50 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                          className="btn-secondary-ags inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#e6dfd5] bg-white text-[#512a03] hover:border-[#da8500] hover:bg-[#fff6e2]/50 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <span>Suivant</span>
                           <ArrowRight className="w-3.5 h-3.5 text-[#da8500]" />

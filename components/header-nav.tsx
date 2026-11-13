@@ -20,8 +20,10 @@ export function HeaderNav({ name: _name }: { name: string }) {
   const headerRef = useRef<HTMLElement>(null)
   const menuRef = useRef<HTMLDetailsElement>(null)
   const onHome = pathname === "/"
-  const [solid, setSolid] = useState(!onHome)
-  const light = onHome && !solid
+  // Toutes les pages publiques s'ouvrent sur une image ou une vidéo : le header
+  // démarre transparent puis prend sa couleur hors des zones data-header="overlay".
+  const [solid, setSolid] = useState(false)
+  const light = !solid
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -32,14 +34,16 @@ export function HeaderNav({ name: _name }: { name: string }) {
   }, [])
 
   useEffect(() => {
-    if (!onHome) return
-    const zones = document.querySelectorAll<HTMLElement>("[data-header]")
     let frame = 0
 
     const update = () => {
       frame = 0
+      // Zones relues à chaque calcul : la page affichée peut changer (navigation).
+      const zones = document.querySelectorAll<HTMLElement>("[data-header]")
       const line = (headerRef.current?.getBoundingClientRect().bottom ?? 92) + 2
-      let next = false
+      // Accueil : transparent par défaut (comportement d'origine).
+      // Autres pages : couleur par défaut, transparent sur les zones « overlay ».
+      let next = !onHome
       for (const zone of zones) {
         const rect = zone.getBoundingClientRect()
         if (rect.top <= line && rect.bottom > line) {
@@ -56,14 +60,17 @@ export function HeaderNav({ name: _name }: { name: string }) {
     }
 
     update()
+    // Seconde lecture une fois la nouvelle page peinte.
+    const late = requestAnimationFrame(update)
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", onScroll)
     return () => {
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(late)
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onScroll)
     }
-  }, [onHome])
+  }, [onHome, pathname])
 
   return (
     <header
@@ -145,7 +152,7 @@ export function HeaderNav({ name: _name }: { name: string }) {
           </div>
           <Link
             href="/contact"
-            className="hidden h-10 items-center rounded-full bg-ags-ochre px-4 text-[0.8rem] font-semibold text-white transition hover:bg-[#c77700] sm:inline-flex xl:h-11 xl:px-5 xl:text-sm"
+            className="btn-primary-ags hidden h-10 items-center rounded-full px-4 text-[0.8rem] sm:inline-flex xl:h-11 xl:px-5 xl:text-sm"
           >
             Parlez de votre projet
           </Link>
@@ -194,7 +201,7 @@ export function HeaderNav({ name: _name }: { name: string }) {
                 <Link
                   href="/contact"
                   onClick={(event) => closeMenu(event.currentTarget)}
-                  className="mt-2 inline-flex h-11 items-center justify-center rounded-full bg-ags-ochre px-4 text-sm font-semibold text-white sm:hidden"
+                  className="btn-primary-ags mt-2 inline-flex h-11 items-center justify-center rounded-full px-4 text-sm sm:hidden"
                 >
                   Parlez de votre projet
                 </Link>

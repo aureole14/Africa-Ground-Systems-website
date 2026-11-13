@@ -108,7 +108,7 @@ export function ContactView({ prefilledProjectTitle }: ContactViewProps) {
       {/* =========================================================================
           FULLSCREEN VIDEO HERO (Punchy Title, Clean Floating Citation)
           ========================================================================= */}
-      <section className="relative min-h-[calc(100svh-var(--header-h))] flex flex-col justify-between bg-black text-white overflow-hidden pt-8 pb-8">
+      <section data-header="overlay" className="relative min-h-svh flex flex-col justify-between bg-black text-white overflow-hidden pt-[calc(var(--header-h)+2rem)] pb-8">
         {/* Fullscreen Background Video - Strategic Consultations & Landscapes */}
         <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
           <HeroVideo src="/videos/consultation_cadrage-web.mp4" poster="/videos/consultation_cadrage_poster.jpg" className="w-full h-full object-cover scale-105" />
@@ -149,7 +149,7 @@ export function ContactView({ prefilledProjectTitle }: ContactViewProps) {
                 href="https://wa.me/2250123456789"
                 target="_blank"
                 rel="noreferrer"
-                className="group inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-sm shadow-md shadow-[#25D366]/25 transition-all cursor-pointer active:scale-95"
+                className="group btn-secondary-ags inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-sm shadow-md shadow-[#25D366]/25 transition-all cursor-pointer active:scale-95"
               >
                 <MessageCircle className="w-4 h-4 transition-transform duration-300 group-hover:scale-110" />
                 <span>Ligne directe WhatsApp</span>
@@ -311,9 +311,9 @@ export function ContactView({ prefilledProjectTitle }: ContactViewProps) {
                           });
                           setAttachment(null);
                         }}
-                        className="px-7 py-3 rounded-full bg-[#512a03] text-white text-xs font-bold hover:bg-[#371b02] active:scale-95 transition-all shadow-md cursor-pointer"
+                        className="btn-brown-ags px-7 py-3 rounded-full text-xs cursor-pointer"
                       >
-                        Envoyer un autre message
+                        <span className="relative z-10">Envoyer un autre message</span>
                       </button>
                     </div>
                   </div>

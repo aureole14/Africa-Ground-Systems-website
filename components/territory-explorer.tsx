@@ -572,7 +572,7 @@ function ProjectPanel({
         </dl>
         <Link
           href={project.expertise.href}
-          className="mt-7 inline-flex h-11 items-center rounded-full bg-[#da8500] px-5 text-sm font-semibold text-white hover:bg-[#c77700]"
+          className="btn-primary-ags mt-7 inline-flex h-11 items-center rounded-full px-5 text-sm"
         >
           Découvrir le projet
         </Link>

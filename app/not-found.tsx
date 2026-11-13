@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { buttonVariants } from "@/components/ui/button"
 
 export default function NotFound() {
   return (
@@ -10,7 +9,7 @@ export default function NotFound() {
         Le lien est ancien ou incomplet. Depuis l'accueil, retrouvez la présentation d'AGS, ses
         expertises, ses réalisations et ses engagements.
       </p>
-      <Link href="/" className={buttonVariants({ className: "mt-6 h-10 w-fit px-4" })}>
+      <Link href="/" className="btn-primary-ags mt-6 inline-flex h-10 w-fit items-center rounded-full px-5 text-sm">
         Retour à l'accueil
       </Link>
     </div>

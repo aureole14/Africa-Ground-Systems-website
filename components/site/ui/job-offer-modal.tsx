@@ -245,7 +245,7 @@ export function JobOfferModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-5 py-2.5 rounded-full border border-[#e6dfd5] bg-white text-[#512a03] hover:border-[#512a03]/40 text-xs font-semibold transition-colors cursor-pointer text-center"
+                className="btn-secondary-ags px-5 py-2.5 rounded-full border border-[#e6dfd5] bg-white text-[#512a03] hover:border-[#512a03]/40 text-xs font-semibold transition-colors cursor-pointer text-center"
               >
                 Fermer
               </button>

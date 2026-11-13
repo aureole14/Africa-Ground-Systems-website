@@ -109,7 +109,7 @@ export function ExpertisesView() {
       {/* =========================================================================
           FULLSCREEN VIDEO HERO (Punchy Title, Clean Floating Citation)
           ========================================================================= */}
-      <section className="relative min-h-[calc(100svh-var(--header-h))] flex flex-col justify-between bg-black text-white overflow-hidden pt-8 pb-8">
+      <section data-header="overlay" className="relative min-h-svh flex flex-col justify-between bg-black text-white overflow-hidden pt-[calc(var(--header-h)+2rem)] pb-8">
         {/* Fullscreen Background Video - Sports Engineering & Turf Science */}
         <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
           <HeroVideo src="/videos/sports_turf_field-web.mp4" poster="/videos/sports_turf_field_poster.jpg" className="w-full h-full object-cover scale-105" />

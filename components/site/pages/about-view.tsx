@@ -63,7 +63,7 @@ export function AboutView() {
       {/* =========================================================================
           FULLSCREEN VIDEO HERO
           ========================================================================= */}
-      <section className="relative min-h-[calc(100svh-var(--header-h))] flex flex-col justify-center bg-black text-white overflow-hidden pt-8 pb-10">
+      <section data-header="overlay" className="relative min-h-svh flex flex-col justify-center bg-black text-white overflow-hidden pt-[calc(var(--header-h)+2rem)] pb-10">
         <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
           <HeroVideo src="/videos/landscape_nature.mp4" poster="/videos/landscape_poster.jpg" className="w-full h-full object-cover scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/40" />

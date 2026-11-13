@@ -1004,6 +1004,11 @@ h1 {
   color: var(--brand-charcoal);
 }
 
+/* Ancres internes : la cible ne passe pas sous le header fixe. */
+.ags-page [id] {
+  scroll-margin-top: var(--header-h);
+}
+
 .ags-page ::selection {
   background-color: #da850028;
   color: var(--brand-brown);
@@ -1081,6 +1086,13 @@ h1 {
 
 .btn-secondary-ags:active {
   transform: translateY(0) scale(0.97);
+}
+
+/* Focus clavier identique pour tous les boutons du site */
+.btn-primary-ags:focus-visible,
+.btn-secondary-ags:focus-visible {
+  outline: 2px solid var(--brand-orange);
+  outline-offset: 3px;
 }
 
 /* Boutons marron (bulle montante au survol) */

@@ -194,7 +194,7 @@ export function EngagementsView() {
       {/* =========================================================================
           SECTION 1 — HERO VIDÉO
           ========================================================================= */}
-      <section className="relative min-h-[calc(100svh-var(--header-h))] flex flex-col justify-between bg-black text-white overflow-hidden pt-8 pb-8">
+      <section data-header="overlay" className="relative min-h-svh flex flex-col justify-between bg-black text-white overflow-hidden pt-[calc(var(--header-h)+2rem)] pb-8">
         <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
           <HeroVideo src="/videos/ecological_water_nature-web.mp4" poster="/videos/ecological_water_nature_poster.jpg" className="w-full h-full object-cover scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/40" />
