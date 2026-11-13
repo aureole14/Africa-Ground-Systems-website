@@ -37,11 +37,11 @@ export function HeaderNav({ name: _name }: { name: string }) {
           : "sticky top-0 border-b border-ags-brown/8 bg-ags-cream/95 backdrop-blur-md",
       )}
     >
-      <div className="mx-auto flex h-[5.25rem] max-w-[92rem] items-center gap-4 px-5 sm:px-8 lg:h-[5.75rem] lg:gap-6 lg:px-10">
+      <div className="mx-auto flex h-[5.25rem] max-w-[92rem] items-center gap-4 px-5 sm:px-8 lg:h-[5.75rem] lg:gap-4 lg:px-10 xl:gap-6">
         <BrandLogo compact variant={onHome ? "light" : "default"} className="shrink-0" />
 
         <nav
-          className="ml-auto hidden items-center gap-4 lg:flex xl:gap-5"
+          className="ml-auto hidden items-center gap-2.5 lg:flex xl:gap-5"
           aria-label="Pages"
         >
           {links.map((link) => {
@@ -57,7 +57,7 @@ export function HeaderNav({ name: _name }: { name: string }) {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative text-[0.84rem] font-medium whitespace-nowrap transition-colors xl:text-[0.9rem]",
+                  "relative text-[0.76rem] font-medium whitespace-nowrap transition-colors xl:text-[0.9rem]",
                   onHome
                     ? "text-white/90 hover:text-white"
                     : "text-ags-brown/85 hover:text-ags-brown",
@@ -74,7 +74,7 @@ export function HeaderNav({ name: _name }: { name: string }) {
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3 lg:ml-1">
+        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3 lg:ml-1 lg:gap-2 xl:gap-3">
           <button
             type="button"
             className={cn(
