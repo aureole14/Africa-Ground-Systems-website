@@ -156,106 +156,48 @@
     background: color-mix(in srgb, #da8500 35%, #fff6e2);
   }
 
-  html.has-cursor,
-  html.has-cursor * {
-    cursor: none !important;
+}
+
+/* Curseur AGS : « A » du monogramme + trapèze ocre, incliné comme une flèche
+   système (public/cursor/, généré depuis logo-ags-mobile.png). Point de clic
+   à la pointe du « A » (3, 5). Version choisie par components/site-cursor.tsx :
+   data-cursor-tone="sombre" (A brun, fond clair) ou "clair" (A crème, fond sombre).
+   En cas d'échec de chargement, le navigateur revient à sa flèche (auto/pointer). */
+@media (pointer: fine) {
+  /* Valeurs écrites en clair (sans variable) : un navigateur qui ignore
+     image-set garde la première déclaration (image simple). Liens et boutons :
+     même « A », trapèze agrandi. */
+  html[data-cursor-tone="sombre"],
+  html[data-cursor-tone="sombre"] * {
+    cursor: url("/cursor/ags-sombre.png") 3 5, auto;
+    cursor: image-set(url("/cursor/ags-sombre.png") 1x, url("/cursor/ags-sombre@2x.png") 2x) 3 5, auto;
   }
 
-  html.has-cursor :is(input, textarea, select, [contenteditable="true"]) {
-    cursor: text !important;
+  html[data-cursor-tone="sombre"] :is(a, button, summary, label, select, input[type="file"], input[type="checkbox"], input[type="radio"], [role="button"], [role="link"]),
+  html[data-cursor-tone="sombre"] :is(a, button, summary, label, [role="button"], [role="link"]) * {
+    cursor: url("/cursor/ags-sombre-survol.png") 3 5, pointer;
+    cursor: image-set(url("/cursor/ags-sombre-survol.png") 1x, url("/cursor/ags-sombre-survol@2x.png") 2x) 3 5, pointer;
   }
-}
 
-.site-cursor {
-  position: fixed;
-  z-index: 80;
-  pointer-events: none;
-  opacity: 0;
-}
+  html[data-cursor-tone="clair"],
+  html[data-cursor-tone="clair"] * {
+    cursor: url("/cursor/ags-clair.png") 3 5, auto;
+    cursor: image-set(url("/cursor/ags-clair.png") 1x, url("/cursor/ags-clair@2x.png") 2x) 3 5, auto;
+  }
 
-.site-cursor.is-on {
-  opacity: 1;
-}
+  html[data-cursor-tone="clair"] :is(a, button, summary, label, select, input[type="file"], input[type="checkbox"], input[type="radio"], [role="button"], [role="link"]),
+  html[data-cursor-tone="clair"] :is(a, button, summary, label, [role="button"], [role="link"]) * {
+    cursor: url("/cursor/ags-clair-survol.png") 3 5, pointer;
+    cursor: image-set(url("/cursor/ags-clair-survol.png") 1x, url("/cursor/ags-clair-survol@2x.png") 2x) 3 5, pointer;
+  }
 
-.site-cursor.is-hidden {
-  opacity: 0;
-}
+  html[data-cursor-tone] :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="submit"], [type="button"]), textarea, [contenteditable="true"]) {
+    cursor: text;
+  }
 
-.site-cursor-ring,
-.site-cursor-core {
-  position: fixed;
-  top: 0;
-  left: 0;
-}
-
-/* Curseur « Monogramme vivant » (logo-ags-mobile / logo-ags-mobile-light) */
-.site-cursor {
-  --cursor-mark: #512a03;
-  --cursor-halo: rgba(255, 246, 226, 0.75);
-}
-
-.site-cursor[data-variant="light"] {
-  --cursor-mark: #fff6e2;
-  --cursor-halo: rgba(26, 14, 1, 0.45);
-}
-
-.site-cursor-ring {
-  width: 2.75rem;
-  height: 2.75rem;
-  filter: drop-shadow(0 0 1px var(--cursor-halo));
-}
-
-.cursor-frame {
-  fill: none;
-  stroke: var(--cursor-mark);
-  stroke-width: 5;
-  transition: stroke 0.25s ease;
-}
-
-.cursor-a {
-  fill: var(--cursor-mark);
-  /* Masqué au repos, révélé de bas en haut au survol d'un lien. */
-  clip-path: inset(100% 0 0 0);
-  transition:
-    clip-path 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    fill 0.25s ease;
-}
-
-.site-cursor[data-hover="true"] .cursor-frame {
-  stroke: #da8500;
-}
-
-/* Au survol : monogramme complet, comme le logo (A brun ou crème, trapèze ocre), cadre ocre. */
-.site-cursor[data-hover="true"] .cursor-a {
-  clip-path: inset(0 0 0 0);
-}
-
-/* Sur fond ocre (boutons principaux) : cadre et trapèze en brun, « A » crème. */
-.site-cursor[data-variant="accent"] {
-  --cursor-mark: #fff6e2;
-  --cursor-halo: rgba(81, 42, 3, 0.35);
-}
-
-.site-cursor[data-variant="accent"] .cursor-frame,
-.site-cursor[data-variant="accent"][data-hover="true"] .cursor-frame {
-  stroke: #512a03;
-}
-
-.site-cursor[data-variant="accent"] .site-cursor-core {
-  color: #512a03;
-}
-
-/* Trapèze ocre : point de clic, toujours ocre comme sur les deux logos. */
-.site-cursor-core {
-  width: 0.8rem;
-  height: 0.45rem;
-  color: #da8500;
-  filter: drop-shadow(0 0 1px var(--cursor-halo));
-  transition: transform 0.12s ease-out;
-}
-
-.site-cursor-core polygon {
-  fill: currentColor;
+  html[data-cursor-tone] :is(button, input, select, textarea):disabled {
+    cursor: not-allowed;
+  }
 }
 
 .territory-sky {
