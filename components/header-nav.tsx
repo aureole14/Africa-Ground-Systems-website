@@ -82,11 +82,11 @@ export function HeaderNav({ name: _name }: { name: string }) {
           : "border-b border-ags-brown/8 bg-ags-cream/95 backdrop-blur-md",
       )}
     >
-      <div className="mx-auto flex h-[5.25rem] max-w-[92rem] items-center gap-4 px-5 sm:px-8 lg:h-[5.75rem] lg:gap-4 lg:px-10 xl:gap-6">
+      <div className="mx-auto flex h-[5.25rem] max-w-[92rem] items-center gap-4 px-5 sm:px-8 lg:h-[5.75rem] lg:gap-4 lg:px-10 xl:gap-6 lg:max-[1099px]:gap-3">
         <BrandLogo compact variant={light ? "light" : "default"} className="shrink-0" />
 
         <nav
-          className="ml-auto hidden items-center gap-2.5 lg:flex xl:gap-5"
+          className="ml-auto hidden items-center gap-2.5 lg:flex lg:max-[1099px]:gap-1.5 xl:gap-5"
           aria-label="Pages"
         >
           {links.map((link) => {
@@ -119,7 +119,7 @@ export function HeaderNav({ name: _name }: { name: string }) {
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3 lg:ml-1 lg:gap-2 xl:gap-3">
+        <div className="ml-auto flex shrink-0 items-center gap-2.5 sm:gap-3 lg:ml-1 lg:gap-2 lg:max-[1099px]:gap-1.5 xl:gap-3">
           <button
             type="button"
             className={cn(
@@ -152,7 +152,7 @@ export function HeaderNav({ name: _name }: { name: string }) {
           </div>
           <Link
             href="/contact"
-            className="btn-primary-ags hidden h-10 items-center rounded-full px-4 text-[0.8rem] sm:inline-flex xl:h-11 xl:px-5 xl:text-sm"
+            className="btn-primary-ags hidden h-10 items-center rounded-full px-4 text-[0.8rem] sm:inline-flex lg:max-[1099px]:px-3 xl:h-11 xl:px-5 xl:text-sm"
           >
             Parlez de votre projet
           </Link>

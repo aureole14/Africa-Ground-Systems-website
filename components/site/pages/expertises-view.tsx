@@ -141,7 +141,7 @@ export function ExpertisesView() {
                 href="#details-expertises"
                 className="group btn-primary-ags inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full bg-[#da8500] text-[#512a03] font-bold text-sm hover:bg-[#ea940e] active:scale-95 transition-all shadow-lg shadow-[#da8500]/30 cursor-pointer"
               >
-                <span>Explorer les 2 pôles techniques</span>
+                <span>Explorer les 3 pôles techniques</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
               </a>
 

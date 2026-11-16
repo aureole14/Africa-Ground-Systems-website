@@ -301,7 +301,7 @@ export function SiteFooterReveal({ controlledProgress }: FooterProps) {
                       href="/expertises"
                       className="hover:text-[#da8500] transition-colors"
                     >
-                      Nos expertises (Sport & Environnement)
+                      Nos expertises (Sport, Environnement & Matériels)
                     </Link>
                   </li>
                   <li>
