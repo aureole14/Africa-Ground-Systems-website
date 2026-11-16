@@ -8,23 +8,17 @@ import { checkFileBeforeUpload } from '@/components/site/ui/file-check';
 import { CONTACT_ATTACHMENT_KINDS, MAX_CONTACT_ATTACHMENT_BYTES } from '@/lib/upload-limits';
 import {
   BrandFrieze,
-  BrandCardLiseret,
   BrandPatternWatermark,
 } from '@/components/site/brand/brand-frieze';
-import { TextReveal, TextShimmer } from '@/components/site/ui/text-animations';
-import { TiltCard } from '@/components/site/ui/tilt-card';
+import { TextReveal } from '@/components/site/ui/text-animations';
 import {
   Mail,
-  Phone,
   MessageCircle,
   MapPin,
   Send,
   Upload,
   CheckCircle2,
-  Building,
   ArrowRight,
-  ShieldCheck,
-  ArrowUpRight,
 } from 'lucide-react';
 
 interface ContactViewProps {

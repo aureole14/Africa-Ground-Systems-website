@@ -4,24 +4,19 @@ import { HeroVideo } from '@/components/site/ui/hero-video';
 import React, { useState } from 'react';
 import { useSiteNavigate } from '@/components/site/use-site-navigate';
 import {
-  BrandFrieze,
   BrandCardLiseret,
   BrandPatternWatermark,
 } from '@/components/site/brand/brand-frieze';
 import { BeforeAfterSlider } from '@/components/site/ui/before-after-slider';
 import { projectsData, Project } from '@/data/site/projects';
-import { TextReveal, TextShimmer } from '@/components/site/ui/text-animations';
+import { TextReveal } from '@/components/site/ui/text-animations';
 import { TiltCard } from '@/components/site/ui/tilt-card';
 import { ProjectModal } from '@/components/site/ui/project-modal';
 import {
   MapPin,
   Calendar,
   ArrowUpRight,
-  Sparkles,
   SlidersHorizontal,
-  Award,
-  Sprout,
-  Compass,
 } from 'lucide-react';
 
 export function ProjectsView() {

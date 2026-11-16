@@ -81,7 +81,7 @@ const script = Caveat({
 
 export const metadata: Metadata = {
   title: {
-    default: "AGS — Africa Ground System",
+    default: "AGS — Africa Ground Systems",
     template: "%s — AGS",
   },
   description:

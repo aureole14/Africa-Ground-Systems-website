@@ -23,12 +23,12 @@ export function BrandLogo({
     <Link
       href="/"
       className={cn("inline-flex shrink-0 items-center", className)}
-      aria-label="AGS — Africa Ground System, accueil"
+      aria-label="AGS — Africa Ground Systems, accueil"
     >
       {/* Petit écran : Fichier 9 */}
       <Image
         src={mobileSrc}
-        alt="AGS — Africa Ground System"
+        alt="AGS — Africa Ground Systems"
         width={153}
         height={153}
         className={cn(

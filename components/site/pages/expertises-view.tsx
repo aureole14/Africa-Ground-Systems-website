@@ -4,12 +4,11 @@ import { HeroVideo } from '@/components/site/ui/hero-video';
 import React, { useEffect, useState } from 'react';
 import { useSiteNavigate } from '@/components/site/use-site-navigate';
 import {
-  BrandFrieze,
   BrandCardLiseret,
   BrandPatternWatermark,
 } from '@/components/site/brand/brand-frieze';
-import { expertisesData, SubExpertise, type ExpertisePoleId } from '@/data/site/expertises';
-import { TextReveal, TextShimmer } from '@/components/site/ui/text-animations';
+import { expertisesData, type ExpertisePoleId } from '@/data/site/expertises';
+import { TextReveal } from '@/components/site/ui/text-animations';
 import { TiltCard } from '@/components/site/ui/tilt-card';
 import {
   Trophy,
@@ -22,8 +21,6 @@ import {
   ArrowUpRight,
   ShieldCheck,
   ChevronDown,
-  Award,
-  Sprout,
   Compass,
 } from 'lucide-react';
 

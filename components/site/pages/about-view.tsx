@@ -4,9 +4,7 @@ import { HeroVideo } from '@/components/site/ui/hero-video';
 import React from 'react';
 import { useSiteNavigate } from '@/components/site/use-site-navigate';
 import {
-  BrandFrieze,
   BrandCardLiseret,
-  BrandPatternWatermark,
 } from '@/components/site/brand/brand-frieze';
 import {
   Compass,
@@ -15,14 +13,10 @@ import {
   CheckCircle,
   MapPin,
   ArrowRight,
-  Shield,
-  Sprout,
-  Award,
   ArrowUpRight,
 } from 'lucide-react';
 
 import { TextReveal } from '@/components/site/ui/text-animations';
-import { TiltCard } from '@/components/site/ui/tilt-card';
 
 export function AboutView() {
   const onNavigate = useSiteNavigate();

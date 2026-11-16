@@ -3,7 +3,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { Project } from '@/data/site/projects';
-import { X, MapPin, Calendar, Building2, Maximize2, CheckCircle2, ArrowRight } from 'lucide-react';
+import { X, MapPin, Calendar, CheckCircle2, ArrowRight } from 'lucide-react';
 import { BeforeAfterSlider } from '@/components/site/ui/before-after-slider';
 
 interface ProjectModalProps {
