@@ -1230,3 +1230,115 @@ h1 {
     transition: none !important;
   }
 }
+
+/* =============================================================
+   FRISE AGS — vraie frise graphique (design/brand/Frise AGS.pdf)
+   Module vectoriel répété à hauteur fixe : jamais étiré, jamais
+   pixellisé. Rapport largeur/hauteur du module : 4,2878.
+   ============================================================= */
+
+.ags-frise {
+  --frise-h: 20px;
+  --frise-w: calc(var(--frise-h) * 4.2878);
+  position: relative;
+  overflow: hidden;
+  height: var(--frise-h);
+  user-select: none;
+  pointer-events: none;
+}
+
+.ags-frise-piste {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% + var(--frise-w));
+  background-image: url("/brand/frise-ags.svg");
+  background-repeat: repeat-x;
+  background-size: var(--frise-w) var(--frise-h);
+  will-change: transform;
+}
+
+.ags-frise[data-variant="claire"] .ags-frise-piste {
+  background-image: url("/brand/frise-ags-claire.svg");
+}
+
+/* Bande pleine largeur : extrémités en fondu, défilement très lent. */
+.ags-frise-bande {
+  width: 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+@media (min-width: 640px) {
+  .ags-frise-bande {
+    --frise-h: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ags-frise-bande {
+    --frise-h: 28px;
+  }
+}
+
+.ags-frise-bande .ags-frise-piste {
+  animation: ags-frise-defile 40s linear infinite;
+}
+
+.ags-frise-bande[data-visible="false"] .ags-frise-piste {
+  animation-play-state: paused;
+}
+
+@keyframes ags-frise-defile {
+  to {
+    transform: translateX(calc(var(--frise-w) * -1));
+  }
+}
+
+/* Liseré des cartes : extrait de la frise, glisse d'un demi-module au survol. */
+.ags-frise-liseret {
+  --frise-h: 14px;
+  width: calc(var(--frise-w) * var(--frise-modules, 1));
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+}
+
+.ags-frise-liseret .ags-frise-piste {
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .ags-frise-liseret .ags-frise-piste,
+.group:focus-within .ags-frise-liseret .ags-frise-piste {
+  transform: translateX(calc(var(--frise-w) * -0.5));
+}
+
+/* Module isolé : un module complet, centré, extrémités adoucies. */
+.ags-frise-module .ags-frise-piste {
+  width: 100%;
+  background-size: auto 100%;
+  background-position: center;
+}
+
+.ags-frise-module {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* Filigrane : frise monochrome (couleur = fond), une ligne sur deux. */
+.ags-frise-filigrane {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: url("/brand/frise-ags-filigrane.svg");
+  mask-image: url("/brand/frise-ags-filigrane.svg");
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-size: calc(64px * 2.1439) 64px;
+  mask-size: calc(64px * 2.1439) 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ags-frise .ags-frise-piste {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

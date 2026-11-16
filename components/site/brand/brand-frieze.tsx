@@ -1,124 +1,79 @@
-import React from 'react';
-
-interface BrandFriezeProps {
-  className?: string;
-  color?: string;
-  accentColor?: string;
-  repeat?: number;
-}
+'use client';
 
 /**
- * Single geometric cell matching the exact AGS original visual reference asset
- * (Chevron pairs pointing outwards + central diamond with golden accent core).
+ * Frise graphique AGS — élément décoratif et identitaire (sans valeur chronologique).
+ *
+ * Source : design/brand/Frise AGS.pdf (Adobe Illustrator, vectoriel).
+ * Les fichiers public/brand/frise-ags*.svg contiennent UN module répétable extrait
+ * des tracés d'origine (période mesurée : 83,72 pt pour 19,53 pt de haut), sans
+ * aucun redessin. Le module est répété horizontalement à hauteur fixe : le dessin
+ * n'est jamais étiré ni déformé, et les extrémités s'estompent en fondu pour ne
+ * jamais montrer un motif coupé net.
+ *
+ * Couleurs : charte AGS (brun #512A03, ocre #DA8500). Sur fond sombre, le brun
+ * devient crème #FFF6E2 (version claire), l'ocre est conservé.
  */
-export function BrandMotifUnit({
-  color = '#512a03',
-  accentColor = '#da8500',
-  width = 64,
-  height = 24,
-}: {
-  color?: string;
-  accentColor?: string;
-  width?: number;
-  height?: number;
-}) {
-  return (
-    <svg
-      viewBox="0 0 70 24"
-      width={width}
-      height={height}
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="shrink-0 select-none"
-      aria-hidden="true"
-    >
-      {/* Left chevron group */}
-      <path d="M4 4L12 12L4 20" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M11 4L19 12L11 20" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
 
-      {/* Center diamond motif */}
-      <g transform="translate(25, 0)">
-        <path d="M10 2L18 12L10 22L2 12Z" stroke={color} strokeWidth="2.5" fill="none" strokeLinejoin="round" />
-        <path d="M10 6L14 12L10 18L6 12Z" fill={accentColor} />
-      </g>
+import React, { useEffect, useRef } from 'react';
 
-      {/* Right chevron group */}
-      <g transform="translate(45, 0)">
-        <path d="M4 4L12 12L4 20" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M11 4L19 12L11 20" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
-    </svg>
-  );
+/** Largeur d'un module rapportée à sa hauteur (83,7209 / 19,5253). */
+const MODULE_RATIO = 4.2878;
+
+const LIGHT_COLORS = ['#fff6e2', '#ffffff', '#fff', 'white'];
+
+function variantFor(color: string) {
+  return LIGHT_COLORS.includes(color.toLowerCase()) ? 'claire' : 'charte';
+}
+
+/** Met l'animation en pause quand la frise n'est pas visible à l'écran. */
+function usePauseOffscreen<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      el.dataset.visible = entry.isIntersecting ? 'true' : 'false';
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return ref;
 }
 
 /**
- * Standard horizontal decorative frieze
+ * Bande horizontale pleine largeur, avec défilement très lent et continu.
+ * `color` choisit la version (brun sur fond clair, crème sur fond sombre).
+ * `repeat` est conservé pour compatibilité : la bande remplit toujours sa largeur.
  */
 export function BrandFrieze({
   className = '',
   color = '#512a03',
-  accentColor = '#da8500',
-  repeat = 6,
-}: BrandFriezeProps) {
-  return (
-    <div
-      className={`w-full overflow-hidden flex items-center justify-center opacity-90 select-none py-1 ${className}`}
-      aria-hidden="true"
-    >
-      <div className="flex items-center gap-1 overflow-hidden">
-        {Array.from({ length: repeat }).map((_, i) => (
-          <BrandMotifUnit
-            key={i}
-            color={color}
-            accentColor={accentColor}
-            width={58}
-            height={20}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/**
- * Vertical Column Motif (inspired directly by the Roll-up / Kakemono banner on page 11 of the charter)
- */
-export function BrandFriezeVertical({
-  className = '',
-  color = '#512a03',
-  accentColor = '#da8500',
-  units = 5,
 }: {
   className?: string;
   color?: string;
   accentColor?: string;
-  units?: number;
+  repeat?: number;
 }) {
+  const ref = usePauseOffscreen<HTMLDivElement>();
   return (
     <div
-      className={`flex flex-col items-center gap-2 opacity-80 select-none ${className}`}
+      ref={ref}
+      className={`ags-frise ags-frise-bande ${className}`}
+      data-variant={variantFor(color)}
       aria-hidden="true"
     >
-      {Array.from({ length: units }).map((_, i) => (
-        <div key={i} className="rotate-90 origin-center my-1">
-          <BrandMotifUnit
-            color={color}
-            accentColor={accentColor}
-            width={40}
-            height={16}
-          />
-        </div>
-      ))}
+      <div className="ags-frise-piste" />
     </div>
   );
 }
 
 /**
- * Compact card header liseré or badge accessory
+ * Liseré compact (cartes) : extrait de la vraie frise.
+ * `repeat` correspond à l'ancien nombre de motifs : 2 = un module complet.
+ * Au survol de la carte (classe `group`), la frise glisse d'un demi-module.
  */
 export function BrandCardLiseret({
   color = '#512a03',
-  accentColor = '#da8500',
   repeat = 3,
   className = '',
 }: {
@@ -129,24 +84,43 @@ export function BrandCardLiseret({
 }) {
   return (
     <div
-      className={`flex items-center gap-1 opacity-75 select-none ${className}`}
+      className={`ags-frise ags-frise-liseret shrink-0 opacity-75 ${className}`}
+      data-variant={variantFor(color)}
+      style={{ '--frise-modules': repeat / 2 } as React.CSSProperties}
       aria-hidden="true"
     >
-      {Array.from({ length: repeat }).map((_, i) => (
-        <BrandMotifUnit
-          key={i}
-          color={color}
-          accentColor={accentColor}
-          width={32}
-          height={14}
-        />
-      ))}
+      <div className="ags-frise-piste" />
     </div>
   );
 }
 
 /**
- * Subtle Background Watermark Grid Pattern for Hero or CTA banners
+ * Module isolé de la frise, à la hauteur demandée (la largeur suit les
+ * proportions du dessin ; `width` est ignoré pour ne jamais déformer).
+ */
+export function BrandMotifUnit({
+  color = '#512a03',
+  height = 24,
+}: {
+  color?: string;
+  accentColor?: string;
+  width?: number;
+  height?: number;
+}) {
+  return (
+    <div
+      className="ags-frise ags-frise-module shrink-0"
+      data-variant={variantFor(color)}
+      style={{ height, width: Math.round(height * MODULE_RATIO) }}
+      aria-hidden="true"
+    >
+      <div className="ags-frise-piste" />
+    </div>
+  );
+}
+
+/**
+ * Filigrane de fond : la vraie frise en une seule teinte, en très faible opacité.
  */
 export function BrandPatternWatermark({
   className = '',
@@ -163,24 +137,7 @@ export function BrandPatternWatermark({
       style={{ opacity }}
       aria-hidden="true"
     >
-      <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern
-            id="ags-frieze-pattern"
-            x="0"
-            y="0"
-            width="90"
-            height="32"
-            patternUnits="userSpaceOnUse"
-          >
-            <path d="M4 6L12 14L4 22" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M11 6L19 14L11 22" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M35 6L43 14L35 22" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M42 6L50 14L42 22" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#ags-frieze-pattern)" />
-      </svg>
+      <div className="ags-frise-filigrane" style={{ backgroundColor: color }} />
     </div>
   );
 }

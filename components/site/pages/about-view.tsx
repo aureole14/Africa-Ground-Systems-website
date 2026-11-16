@@ -6,7 +6,6 @@ import { useSiteNavigate } from '@/components/site/use-site-navigate';
 import {
   BrandFrieze,
   BrandCardLiseret,
-  BrandFriezeVertical,
   BrandPatternWatermark,
 } from '@/components/site/brand/brand-frieze';
 import {
