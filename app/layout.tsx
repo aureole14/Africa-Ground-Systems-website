@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import localFont from "next/font/local"
-import { Caveat } from "next/font/google"
 import "./globals.css"
 
 const acumin = localFont({
@@ -72,11 +71,19 @@ const zocker = localFont({
   display: "swap",
 })
 
-const script = Caveat({
-  subsets: ["latin"],
+// Caveat (police manuscrite de l'accueil), hébergée dans le projet : la
+// compilation ne dépend plus de Google Fonts. Fichier variable (graisses
+// 500 à 700), sous-ensemble latin, licence SIL OFL (public/fonts/caveat/OFL.txt).
+const script = localFont({
+  src: [
+    {
+      path: "../public/fonts/caveat/Caveat-latin-variable.woff2",
+      weight: "500 700",
+      style: "normal",
+    },
+  ],
   variable: "--font-script",
   display: "swap",
-  weight: ["500", "600", "700"],
 })
 
 export const metadata: Metadata = {
