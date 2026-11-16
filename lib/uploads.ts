@@ -132,15 +132,45 @@ export async function checkAttachment(
   return { kind: detected, bytes, originalName: cleanOriginalName(value.name), size: bytes.byteLength }
 }
 
-/**
- * Point d'intégration de l'analyse antivirus.
- * TODO(production) : brancher un antivirus (ex. ClamAV via clamd, ou le service
- * d'analyse de l'hébergeur retenu) et lever une ContentError si le fichier est
- * signalé. Tant que ce n'est pas fait, les fichiers sont marqués « non analysés »
- * dans l'administration.
- */
-export async function scanAttachment(_bytes: Uint8Array, _kind: AttachmentKind): Promise<void> {
-  return
-}
+/** Antivirus actif si un service ClamAV (clamd) est déclaré : CLAMAV_HOST, CLAMAV_PORT (3310). */
+export const ANTIVIRUS_ENABLED = Boolean(process.env.CLAMAV_HOST)
 
-export const ANTIVIRUS_ENABLED = false
+/**
+ * Analyse antivirus via clamd (protocole INSTREAM, sans dépendance).
+ * Fichier signalé : refusé. Antivirus déclaré mais injoignable : refusé aussi
+ * (on n'accepte pas un fichier qu'on n'a pas pu analyser).
+ */
+export async function scanAttachment(bytes: Uint8Array, kind: AttachmentKind): Promise<void> {
+  const host = process.env.CLAMAV_HOST
+  if (!host) return
+  const port = Number(process.env.CLAMAV_PORT) || 3310
+  const { Socket } = await import("node:net")
+  const verdict = await new Promise<string>((resolve, reject) => {
+    const socket = new Socket()
+    let answer = ""
+    socket.setTimeout(20000, () => socket.destroy(new Error("délai dépassé")))
+    socket.on("data", (chunk) => (answer += chunk.toString("latin1")))
+    socket.on("end", () => resolve(answer))
+    socket.on("close", () => resolve(answer))
+    socket.on("error", reject)
+    socket.connect(port, host, () => {
+      socket.write("zINSTREAM\0")
+      const CHUNK = 64 * 1024
+      for (let offset = 0; offset < bytes.length; offset += CHUNK) {
+        const part = bytes.subarray(offset, offset + CHUNK)
+        const size = Buffer.alloc(4)
+        size.writeUInt32BE(part.length)
+        socket.write(size)
+        socket.write(part)
+      }
+      socket.write(Buffer.alloc(4))
+    })
+  }).catch(() => null)
+
+  if (verdict === null || !/OK\0?$/.test(verdict.trim().replace(/\0/g, ""))) {
+    if (verdict && /FOUND/.test(verdict)) {
+      throw new ContentError(`Le fichier ${ATTACHMENT_LABELS[kind]} a été refusé par l'analyse antivirus.`)
+    }
+    throw new ContentError("L'analyse antivirus est momentanément indisponible. Réessayez plus tard.")
+  }
+}

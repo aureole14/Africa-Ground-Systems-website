@@ -9,7 +9,9 @@ import {
   MAX_PHOTO_BYTES,
 } from "@/lib/images"
 import { moveItem } from "@/lib/order"
-import { getPrivateFileStore } from "@/lib/private-files"
+import { writePrivateJson } from "@/lib/admin-store"
+import { getPrivateFileStore, storageQuotaBytes } from "@/lib/private-files"
+import { privacyConfig } from "@/lib/privacy-config"
 import { ANTIVIRUS_ENABLED, type CheckedAttachment } from "@/lib/uploads"
 import {
   applicationSchema,
@@ -126,11 +128,8 @@ export async function getMessages() {
 }
 
 async function writeMessages(messages: ContactMessage[]) {
-  const parsed = messagesSchema.parse(messages)
-  await mkdir(dataDir, { recursive: true })
-  const temporary = `${messagesPath}.tmp`
-  await writeFile(temporary, `${JSON.stringify(parsed, null, 2)}\n`, "utf8")
-  await rename(temporary, messagesPath)
+  // Données personnelles : fichier lisible par le seul propriétaire (0600).
+  await writePrivateJson(messagesPath, messagesSchema.parse(messages))
 }
 
 export function updateCompany(input: Company) {
@@ -313,11 +312,26 @@ export function movePhoto(id: string, direction: -1 | 1) {
 type NewMessage = Omit<ContactMessage, "id" | "createdAt" | "attachment">
 
 /** Écrit les pièces jointes d'une fiche ; supprime celles déjà écrites en cas d'échec. */
+/** Espace occupé par les pièces jointes enregistrées (messages et candidatures). */
+export async function storageUsedBytes() {
+  const [messages, applications] = await Promise.all([readMessages(), readApplications()])
+  return (
+    messages.reduce((sum, item) => sum + (item.attachment?.size ?? 0), 0) +
+    applications.reduce((sum, item) => sum + item.files.reduce((s, f) => s + f.size, 0), 0)
+  )
+}
+
 async function storeAttachments(
   space: "messages" | "candidatures",
   recordId: string,
   files: CheckedAttachment[],
 ): Promise<Attachment[]> {
+  const incoming = files.reduce((sum, file) => sum + file.size, 0)
+  if (incoming > 0 && (await storageUsedBytes()) + incoming > storageQuotaBytes()) {
+    throw new ContentError(
+      "Le service ne peut pas recevoir de fichiers pour le moment. Envoyez votre demande sans pièce jointe ou réessayez plus tard.",
+    )
+  }
   const store = getPrivateFileStore()
   const written: Attachment[] = []
   try {
@@ -414,11 +428,8 @@ export async function getApplications() {
 }
 
 async function writeApplications(applications: Application[]) {
-  const parsed = applicationsSchema.parse(applications)
-  await mkdir(dataDir, { recursive: true })
-  const temporary = `${applicationsPath}.tmp`
-  await writeFile(temporary, `${JSON.stringify(parsed, null, 2)}\n`, "utf8")
-  await rename(temporary, applicationsPath)
+  // Données personnelles : fichier lisible par le seul propriétaire (0600).
+  await writePrivateJson(applicationsPath, applicationsSchema.parse(applications))
 }
 
 type NewApplication = Omit<Application, "id" | "createdAt" | "files">
@@ -489,3 +500,37 @@ export async function findAttachment(
 }
 
 export type { Application, Company, ContactMessage, Expertise, Photo, SiteContent, CompanyValue }
+
+/**
+ * Suppression automatique selon les durées de conservation fixées par AGS
+ * (lib/privacy-config.ts). Sans durée renseignée, rien n'est supprimé.
+ */
+export function purgeExpiredRecords(now = Date.now()) {
+  const days = (value: number | null) => (value && value > 0 ? value * 24 * 60 * 60 * 1000 : null)
+  const messageMax = days(privacyConfig.messageRetentionDays)
+  const applicationMax = days(privacyConfig.applicationRetentionDays)
+  if (!messageMax && !applicationMax) return Promise.resolve({ messages: 0, applications: 0 })
+  return withLock(async () => {
+    let removedMessages = 0
+    let removedApplications = 0
+    if (messageMax) {
+      const messages = await readMessages()
+      const expired = messages.filter((item) => now - Date.parse(item.createdAt) > messageMax)
+      if (expired.length) {
+        await writeMessages(messages.filter((item) => !expired.includes(item)))
+        await removeAttachments(expired.flatMap((item) => item.attachment ?? []))
+        removedMessages = expired.length
+      }
+    }
+    if (applicationMax) {
+      const applications = await readApplications()
+      const expired = applications.filter((item) => now - Date.parse(item.createdAt) > applicationMax)
+      if (expired.length) {
+        await writeApplications(applications.filter((item) => !expired.includes(item)))
+        await removeAttachments(expired.flatMap((item) => item.files))
+        removedApplications = expired.length
+      }
+    }
+    return { messages: removedMessages, applications: removedApplications }
+  })
+}

@@ -8,7 +8,13 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { login } from "@/lib/actions"
 
-export function LoginForm({ demoPassword }: { demoPassword: string | null }) {
+export function LoginForm({
+  demoPassword,
+  totpEnabled = false,
+}: {
+  demoPassword: string | null
+  totpEnabled?: boolean
+}) {
   const [state, action, pending] = useActionState(login, null)
 
   return (
@@ -38,6 +44,21 @@ export function LoginForm({ demoPassword }: { demoPassword: string | null }) {
           className="h-10"
         />
       </div>
+      {totpEnabled ? (
+        <div className="grid gap-1.5">
+          <Label htmlFor="code">Code de l’application d’authentification</Label>
+          <Input
+            id="code"
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxLength={6}
+            required
+            className="h-10 tracking-[0.3em]"
+          />
+        </div>
+      ) : null}
       <Button type="submit" disabled={pending} className="h-11">
         {pending ? "Connexion…" : "Entrer"}
       </Button>

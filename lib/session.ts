@@ -27,24 +27,46 @@ export function passwordsMatch(input: string, expected: string, secret: string) 
   return timingSafeEqual(left, right)
 }
 
-export function signSession(secret: string, now: number) {
-  const exp = Math.floor(now / 1000) + WEEK_SECONDS
-  const signature = createHmac("sha256", secret).update(String(exp)).digest("hex")
-  return `${exp}.${signature}`
+/** Durée de vie d'une session d'administration : 12 heures. */
+export const SESSION_SECONDS = 60 * 60 * 12
+
+/** Longueur minimale du mot de passe d'administration en production. */
+export const MIN_ADMIN_PASSWORD_LENGTH = 12
+
+export function adminPasswordTooShort(password: string) {
+  return process.env.NODE_ENV === "production" && password.length < MIN_ADMIN_PASSWORD_LENGTH
 }
 
-export function verifySession(secret: string, token: string | undefined, now: number) {
-  if (!token) return false
-  const [exp, signature] = token.split(".")
-  if (!exp || !signature || token.split(".").length !== 2) return false
+/**
+ * Clé de signature des sessions, dérivée du secret ET du mot de passe :
+ * changer ADMIN_PASSWORD (ou SESSION_SECRET) invalide toutes les sessions.
+ */
+export function sessionKey(secret: string, password: string) {
+  return createHmac("sha256", secret).update(`ags-admin-session:${password}`).digest("hex")
+}
 
-  const expected = createHmac("sha256", secret).update(exp).digest("hex")
+/** Jeton : <expiration>.<identifiant de session>.<signature> */
+export function signSession(key: string, now: number, sid: string) {
+  const exp = Math.floor(now / 1000) + SESSION_SECONDS
+  const signature = createHmac("sha256", key).update(`${exp}.${sid}`).digest("hex")
+  return `${exp}.${sid}.${signature}`
+}
+
+/** Vérifie signature et expiration ; renvoie l'identifiant de session, ou null. */
+export function verifySession(key: string, token: string | undefined, now: number) {
+  if (!token) return null
+  const parts = token.split(".")
+  if (parts.length !== 3) return null
+  const [exp, sid, signature] = parts
+  if (!/^\d{1,12}$/.test(exp) || !/^[a-f0-9]{32}$/.test(sid) || !signature) return null
+
+  const expected = createHmac("sha256", key).update(`${exp}.${sid}`).digest("hex")
   const actualBuffer = Buffer.from(signature)
   const expectedBuffer = Buffer.from(expected)
-  if (actualBuffer.length !== expectedBuffer.length) return false
-  if (!timingSafeEqual(actualBuffer, expectedBuffer)) return false
+  if (actualBuffer.length !== expectedBuffer.length) return null
+  if (!timingSafeEqual(actualBuffer, expectedBuffer)) return null
 
   const expiresAt = Number(exp)
-  if (!Number.isFinite(expiresAt)) return false
-  return expiresAt * 1000 > now
+  if (!Number.isFinite(expiresAt) || expiresAt * 1000 <= now) return null
+  return { sid, expiresAt: expiresAt * 1000 }
 }

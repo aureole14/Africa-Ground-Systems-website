@@ -4,7 +4,7 @@ import { Suspense } from "react"
 import { Container } from "@/components/container"
 import { buttonVariants } from "@/components/ui/button"
 import { Button } from "@/components/ui/button"
-import { logout } from "@/lib/actions"
+import { logout, logoutEverywhere } from "@/lib/actions"
 import { requireAdmin } from "@/lib/guard"
 import { showsDevPasswordHint } from "@/lib/session"
 
@@ -46,6 +46,11 @@ async function AdminFrame({ children }: { children: React.ReactNode }) {
             <form action={logout}>
               <Button type="submit" variant="ghost">
                 Se déconnecter
+              </Button>
+            </form>
+            <form action={logoutEverywhere}>
+              <Button type="submit" variant="ghost" title="Ferme toutes les sessions ouvertes, sur tous les appareils">
+                Partout
               </Button>
             </form>
           </div>

@@ -150,7 +150,7 @@ export function AboutView() {
                 <img
                   loading="lazy"
                   decoding="async"
-                  src="https://images.pexels.com/photos/35246303/pexels-photo-35246303.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200"
+                  src="/images/site/pexels-35246303.jpg"
                   alt="Équipe technique AGS sur le terrain"
                   className="w-full h-80 object-cover transition-transform duration-700 group-hover:scale-105"
                 />

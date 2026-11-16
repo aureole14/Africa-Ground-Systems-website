@@ -100,3 +100,25 @@ Le système n'est **pas prêt pour la production** tant que ces points ne sont p
 3. **Données personnelles.** La durée de conservation des candidatures, la mention d'information et le libellé définitif de la case de consentement sont à fournir et valider par AGS dans `lib/privacy-config.ts`. Le libellé actuel est provisoire.
 
 L'espace interne affiche ces points tant qu'ils ne sont pas réglés.
+
+## Sécurité
+
+| Protection | Fonctionnement | Configuration |
+| --- | --- | --- |
+| En-têtes HTTP | CSP (production), HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy ; X-Powered-By supprimé | `next.config.ts` |
+| Connexion | 5 échecs par adresse IP et 30 au total par quart d'heure, pause après chaque échec, journal des connexions dans l'espace interne | `TRUSTED_PROXY_HEADER` pour l'IP réelle |
+| Mot de passe | 12 caractères minimum en production, sinon l'administration reste désactivée | `ADMIN_PASSWORD` |
+| Sessions | 12 heures, enregistrées côté serveur : la déconnexion les ferme vraiment ; « Partout » ferme toutes les sessions ; changer le mot de passe les invalide toutes | — |
+| Double authentification | Code à 6 chiffres d'une application (Google Authenticator, etc.), facultative | `ADMIN_TOTP_SECRET` |
+| Formulaires publics | Champ piège, limites par e-mail, par IP et au total, quota global des pièces jointes, CAPTCHA discret facultatif | `TURNSTILE_*`, `PRIVATE_STORAGE_MAX_MB` |
+| Pièces jointes | Type réel vérifié, stockage privé, téléchargement réservé, antivirus facultatif (refus si l'antivirus est injoignable) | `CLAMAV_HOST`, `CLAMAV_PORT` |
+| Données personnelles | Fichiers lisibles par le seul propriétaire (0600), suppression automatique selon la durée de conservation | `lib/privacy-config.ts` |
+
+Générer un secret de double authentification, puis l'ajouter dans l'application d'authentification (saisie manuelle, compte « AGS ») :
+
+```bash
+node -e "const a='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let s='';for(const b of require('crypto').randomBytes(20))s+=a[b%32];console.log(s)"
+```
+
+Limites connues : la CSP autorise les scripts en ligne (`'unsafe-inline'`), car une CSP à nonce imposerait un rendu dynamique de toutes les pages ; les compteurs de limitation sont gardés en mémoire (remis à zéro au redémarrage, non partagés entre plusieurs instances) ; les fichiers JSON ne sont pas chiffrés.
+

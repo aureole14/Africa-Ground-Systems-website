@@ -5,6 +5,7 @@ import React, { useState, FormEvent } from 'react';
 import { useSiteNavigate } from '@/components/site/use-site-navigate';
 import { submitContact } from '@/lib/actions';
 import { checkFileBeforeUpload } from '@/components/site/ui/file-check';
+import { CaptchaWidget } from '@/components/site/ui/captcha-widget';
 import { CONTACT_ATTACHMENT_KINDS, MAX_CONTACT_ATTACHMENT_BYTES } from '@/lib/upload-limits';
 import {
   BrandFrieze,
@@ -32,6 +33,8 @@ export function ContactView({ prefilledProjectTitle }: ContactViewProps) {
   const [errorMessage, setErrorMessage] = useState('');
   // Fichier réellement transmis au serveur (et non plus seulement son nom).
   const [attachment, setAttachment] = useState<File | null>(null);
+  // Jeton du CAPTCHA discret (vide tant qu'il n'est pas configuré).
+  const [captchaToken, setCaptchaToken] = useState('');
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -78,6 +81,7 @@ export function ContactView({ prefilledProjectTitle }: ContactViewProps) {
     payload.set('surfaceEstimate', formData.surfaceEstimate);
     payload.set('message', formData.message);
     payload.set('website', formData.botTrap);
+    payload.set('cf-turnstile-response', captchaToken);
     if (attachment) payload.set('attachment', attachment);
 
     setSubmitting(true);
@@ -522,6 +526,8 @@ export function ContactView({ prefilledProjectTitle }: ContactViewProps) {
                         </div>
                       </div>
                     </div>
+
+                    <CaptchaWidget onToken={setCaptchaToken} />
 
                     {errorMessage && (
                       <div className="p-3 rounded-lg bg-red-100 border border-red-300 text-xs text-red-700 font-semibold">

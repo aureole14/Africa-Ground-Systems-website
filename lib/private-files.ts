@@ -103,3 +103,12 @@ export function storageStatus(): StorageStatus {
     note: "Stockage déclaré persistant par la configuration du serveur.",
   }
 }
+
+/**
+ * Quota global des pièces jointes (Mo), pour éviter la saturation du disque.
+ * PRIVATE_STORAGE_MAX_MB, 2048 Mo par défaut.
+ */
+export function storageQuotaBytes() {
+  const mb = Number(process.env.PRIVATE_STORAGE_MAX_MB)
+  return (Number.isFinite(mb) && mb > 0 ? mb : 2048) * 1024 * 1024
+}

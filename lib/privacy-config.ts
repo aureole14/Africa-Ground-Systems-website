@@ -11,6 +11,14 @@ export const privacyConfig = {
   /** Durée de conservation des candidatures (ex. texte à fournir par AGS). */
   applicationRetention: null as string | null,
 
+  /**
+   * Suppression automatique (en jours) des candidatures et des messages, avec
+   * leurs pièces jointes. null = aucune suppression automatique.
+   * TODO(AGS) : à renseigner selon la durée de conservation validée.
+   */
+  applicationRetentionDays: null as number | null,
+  messageRetentionDays: null as number | null,
+
   /** Mention d'information affichée sous la case de consentement. */
   applicationNotice: null as string | null,
 

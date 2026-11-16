@@ -28,7 +28,7 @@ export const expertisesData: ExpertisePole[] = [
     headline: 'Concevoir et réaliser des terrains sportifs de classe internationale adaptés au climat africain.',
     description:
       'Du terrain de football de compétition aux plateaux multisports scolaires, AGS intervient sur toute la chaîne de valeur : terrassement de précision, ingénierie de drainage, sélection des surfaces les plus performantes (naturelles, synthétiques, hybrides et FiberSoil) et pose d’équipements homologués.',
-    image: 'https://images.pexels.com/photos/8138649/pexels-photo-8138649.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200',
+    image: '/images/site/pexels-8138649.jpg',
     subExpertises: [
       {
         id: 'terrains-de-sport',
@@ -100,7 +100,7 @@ export const expertisesData: ExpertisePole[] = [
     headline: 'Sublimer les espaces vivants et restaurer les écosystèmes naturels africains.',
     description:
       'Parce que le sol est un patrimoine précieux, AGS développe une approche agro-écologique qui valorise la flore locale, protège les nappes phréatiques et crée des ambiances végétales d’exception pour les complexes hôteliers, résidences et grands projets territoriaux.',
-    image: 'https://images.pexels.com/photos/38683460/pexels-photo-38683460.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200',
+    image: '/images/site/pexels-38683460.jpg',
     subExpertises: [
       {
         id: 'pepiniere-genie-vegetal',

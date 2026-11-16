@@ -4,7 +4,11 @@ import { headers } from "next/headers"
 import { refresh, revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import type { ActionState } from "@/lib/action-state"
-import { clearSessionCookie, isAdmin, setSessionCookie } from "@/lib/auth"
+import { clearSessionCookie, isAdmin, revokeAllSessions, setSessionCookie } from "@/lib/auth"
+import { logAdminAccess } from "@/lib/admin-store"
+import { verifyCaptcha } from "@/lib/captcha"
+import { clientIpFrom } from "@/lib/client-ip"
+import { totpSecret, verifyTotp } from "@/lib/totp"
 import { ContentError } from "@/lib/errors"
 import { formatIssue } from "@/lib/format"
 import { MAX_PHOTO_BYTES } from "@/lib/images"
@@ -26,8 +30,10 @@ import {
 } from "@/lib/uploads"
 import { jobOffersData } from "@/data/site/careers"
 import {
+  adminPasswordTooShort,
   getAdminPassword,
   getSessionSecret,
+  MIN_ADMIN_PASSWORD_LENGTH,
   passwordsMatch,
 } from "@/lib/session"
 import {
@@ -51,9 +57,20 @@ import {
 } from "@/lib/store"
 import * as z from "zod"
 
-const loginLimiter = createLimiter(8, 15 * 60 * 1000)
-const contactLimiter = createLimiter(5, 60 * 60 * 1000)
-const applicationLimiter = createLimiter(5, 60 * 60 * 1000)
+const QUARTER_HOUR = 15 * 60 * 1000
+const HOUR = 60 * 60 * 1000
+// Connexion : 5 échecs par adresse IP (si le proxy est déclaré) et 30 échecs
+// au total, par quart d'heure. Le plafond global protège contre les essais
+// répartis sur de nombreuses adresses.
+const loginLimiter = createLimiter(5, QUARTER_HOUR)
+const loginGlobalLimiter = createLimiter(30, QUARTER_HOUR)
+// Formulaires publics : par adresse e-mail, par adresse IP et au total.
+const contactLimiter = createLimiter(5, HOUR)
+const applicationLimiter = createLimiter(5, HOUR)
+const publicIpLimiter = createLimiter(10, HOUR)
+const publicGlobalLimiter = createLimiter(60, HOUR)
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 function field(formData: FormData, name: string) {
   const value = formData.get(name)
@@ -64,9 +81,30 @@ function directionFrom(formData: FormData) {
   return formData.get("direction") === "up" ? -1 : 1
 }
 
-async function clientKey() {
+/** Adresse IP fiable (en-tête du proxy déclaré) ou null. Voir lib/client-ip.ts. */
+async function clientIp() {
   const headerList = await headers()
-  return headerList.get("x-forwarded-for")?.split(",")[0]?.trim() || "local"
+  return clientIpFrom((name) => headerList.get(name))
+}
+
+/**
+ * Contrôles communs aux formulaires publics : CAPTCHA (si activé) et limites
+ * d'envoi par adresse IP et au total. Renvoie un message d'erreur, ou null.
+ */
+async function publicSubmissionBlocked(formData: FormData) {
+  const ip = await clientIp()
+  if (publicGlobalLimiter.blocked("global") || (ip && publicIpLimiter.blocked(ip))) {
+    return { ip, message: "Le service reçoit beaucoup de demandes. Réessayez un peu plus tard." }
+  }
+  if (!(await verifyCaptcha(field(formData, "cf-turnstile-response"), ip))) {
+    return { ip, message: "La vérification anti-robot a échoué. Rechargez la page et réessayez." }
+  }
+  return { ip, message: null }
+}
+
+function countPublicSubmission(ip: string | null) {
+  publicGlobalLimiter.hit("global")
+  if (ip) publicIpLimiter.hit(ip)
 }
 
 async function denied(): Promise<ActionState | null> {
@@ -98,12 +136,11 @@ export async function login(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const key = await clientKey()
-  if (loginLimiter.blocked(key)) {
-    return {
-      status: "error",
-      message: "Trop de tentatives. Réessayez dans quelques minutes.",
-    }
+  const ip = await clientIp()
+  const tooMany = { status: "error" as const, message: "Trop de tentatives. Réessayez dans quelques minutes." }
+  if (loginGlobalLimiter.blocked("global") || (ip && loginLimiter.blocked(ip))) {
+    await logAdminAccess({ at: new Date().toISOString(), ip, ok: false, reason: "bloqué" })
+    return tooMany
   }
 
   const expected = getAdminPassword()
@@ -114,25 +151,49 @@ export async function login(
       message: "L'administration n'est pas configurée sur ce serveur.",
     }
   }
-
-  if (!passwordsMatch(field(formData, "password"), expected, secret)) {
-    loginLimiter.hit(key)
-    return { status: "error", message: "Mot de passe incorrect." }
+  if (adminPasswordTooShort(expected)) {
+    return {
+      status: "error",
+      message: `Administration désactivée : ADMIN_PASSWORD doit contenir au moins ${MIN_ADMIN_PASSWORD_LENGTH} caractères.`,
+    }
   }
 
-  const stored = await setSessionCookie()
+  const totp = totpSecret()
+  const passwordOk = passwordsMatch(field(formData, "password"), expected, secret)
+  const codeOk = totp ? verifyTotp(totp, field(formData, "code")) : true
+  if (!passwordOk || !codeOk) {
+    loginGlobalLimiter.hit("global")
+    if (ip) loginLimiter.hit(ip)
+    await logAdminAccess({ at: new Date().toISOString(), ip, ok: false, reason: passwordOk ? "code" : "mot de passe" })
+    // Ralentit les essais en série.
+    await pause(600)
+    return {
+      status: "error",
+      message: totp ? "Mot de passe ou code incorrect." : "Mot de passe incorrect.",
+    }
+  }
+
+  const stored = await setSessionCookie(ip)
   if (!stored) {
     return {
       status: "error",
       message: "L'administration n'est pas configurée sur ce serveur.",
     }
   }
+  await logAdminAccess({ at: new Date().toISOString(), ip, ok: true })
 
   redirect("/admin")
 }
 
 export async function logout() {
   await clearSessionCookie()
+  redirect("/admin/connexion")
+}
+
+/** Ferme toutes les sessions ouvertes, sur tous les appareils. */
+export async function logoutEverywhere() {
+  if (!(await isAdmin())) redirect("/admin/connexion")
+  await revokeAllSessions()
   redirect("/admin/connexion")
 }
 
@@ -325,6 +386,8 @@ export async function submitContact(
       message: "Plusieurs messages ont déjà été envoyés. Réessayez plus tard.",
     }
   }
+  const guard = await publicSubmissionBlocked(formData)
+  if (guard.message) return { status: "error", message: guard.message }
 
   try {
     const attachment = await checkAttachment(formData.get("attachment"), {
@@ -351,6 +414,7 @@ export async function submitContact(
       attachment,
     )
     contactLimiter.hit(key)
+    countPublicSubmission(guard.ip)
     revalidatePath("/admin")
     return {
       status: "success",
@@ -404,6 +468,8 @@ export async function submitApplication(
       message: "Plusieurs candidatures ont déjà été envoyées. Réessayez plus tard.",
     }
   }
+  const guard = await publicSubmissionBlocked(formData)
+  if (guard.message) return { status: "error", message: guard.message }
 
   // Offre visée : retrouvée côté serveur, le titre envoyé par le navigateur n'est pas utilisé.
   const offer = jobOffersData.find((item) => item.id === field(formData, "offerId"))
@@ -434,6 +500,7 @@ export async function submitApplication(
       files,
     )
     applicationLimiter.hit(key)
+    countPublicSubmission(guard.ip)
     revalidatePath("/admin")
     return {
       status: "success",

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 import { LoginForm } from "@/components/admin/login-form"
 import { isAdmin } from "@/lib/auth"
 import { DEV_ADMIN_PASSWORD, showsDevPasswordHint } from "@/lib/session"
+import { totpSecret } from "@/lib/totp"
 
 export const metadata: Metadata = {
   title: "Connexion",
@@ -39,7 +40,10 @@ async function LoginScreen() {
         </div>
       </section>
       <section className="flex items-center justify-center px-4 py-16">
-        <LoginForm demoPassword={showsDevPasswordHint() ? DEV_ADMIN_PASSWORD : null} />
+        <LoginForm
+          demoPassword={showsDevPasswordHint() ? DEV_ADMIN_PASSWORD : null}
+          totpEnabled={Boolean(totpSecret())}
+        />
       </section>
     </div>
   )

@@ -38,6 +38,8 @@ yarn-error.log*
 data/*.tmp
 /data/messages.json
 /data/applications.json
+/data/admin-sessions.json
+/data/admin-log.json
 # pièces jointes privées (contact, candidatures)
 /data/private/
 

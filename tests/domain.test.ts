@@ -9,7 +9,7 @@ import { imageExtension, isSafePhotoFilename } from "../lib/images"
 import { moveItem } from "../lib/order"
 import { createLimiter } from "../lib/rate-limit"
 import { companySchema, siteContentSchema } from "../lib/schema"
-import { passwordsMatch, signSession, verifySession } from "../lib/session"
+import { passwordsMatch, sessionKey, signSession, verifySession } from "../lib/session"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 
@@ -61,16 +61,21 @@ test("les champs du formulaire ont un message en français", () => {
 
 test("la session signée expire et refuse une signature modifiée", () => {
   const secret = "secret-de-test"
+  const key = sessionKey(secret, "mot-de-passe-solide")
   const now = Date.parse("2026-10-28T12:00:00.000Z")
-  const token = signSession(secret, now)
+  const sid = "0123456789abcdef0123456789abcdef"
+  const token = signSession(key, now, sid)
 
-  assert.equal(verifySession(secret, token, now + 60_000), true)
-  assert.equal(verifySession("autre-secret", token, now + 60_000), false)
-  assert.equal(verifySession(secret, token, now + 8 * 24 * 60 * 60 * 1000), false)
-  assert.equal(verifySession(secret, undefined, now), false)
+  assert.equal(verifySession(key, token, now + 60_000)?.sid, sid)
+  assert.equal(verifySession(sessionKey("autre-secret", "mot-de-passe-solide"), token, now + 60_000), null)
+  // Changer le mot de passe invalide les sessions existantes.
+  assert.equal(verifySession(sessionKey("secret-de-test", "nouveau-mot-de-passe"), token, now + 60_000), null)
+  // Durée de vie : 12 heures.
+  assert.equal(verifySession(key, token, now + 13 * 60 * 60 * 1000), null)
+  assert.equal(verifySession(key, undefined, now), null)
 
   const flipped = `${token.slice(0, -1)}${token.endsWith("a") ? "b" : "a"}`
-  assert.equal(verifySession(secret, flipped, now + 60_000), false)
+  assert.equal(verifySession(key, flipped, now + 60_000), null)
   assert.equal(passwordsMatch("ags-demo", "ags-demo", secret), true)
   assert.equal(passwordsMatch("autre", "ags-demo", secret), false)
 })

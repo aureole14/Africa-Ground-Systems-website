@@ -5,6 +5,7 @@ import React, { useState, FormEvent } from 'react';
 import { useSiteNavigate } from '@/components/site/use-site-navigate';
 import { submitApplication } from '@/lib/actions';
 import { checkFileBeforeUpload } from '@/components/site/ui/file-check';
+import { CaptchaWidget } from '@/components/site/ui/captcha-widget';
 import { APPLICATION_ATTACHMENT_KINDS, MAX_APPLICATION_FILE_BYTES } from '@/lib/upload-limits';
 import { privacyConfig } from '@/lib/privacy-config';
 import { BrandPatternWatermark, BrandMotifUnit } from '@/components/site/brand/brand-frieze';
@@ -71,6 +72,8 @@ export function CareersView() {
   const [letterFile, setLetterFile] = useState<File | null>(null);
   const [letterName, setLetterName] = useState('');
   const [consent, setConsent] = useState(false);
+  // Jeton du CAPTCHA discret (vide tant qu'il n'est pas configuré).
+  const [captchaToken, setCaptchaToken] = useState('');
 
   const totalOffers = jobOffersData.length;
   const totalPages = Math.max(1, Math.ceil(totalOffers / OFFERS_PER_PAGE));
@@ -175,6 +178,7 @@ export function CareersView() {
     payload.set('experienceYears', formData.experienceYears);
     payload.set('message', formData.message);
     payload.set('website', formData.botTrap);
+    payload.set('cf-turnstile-response', captchaToken);
     payload.set('consent', 'on');
     if (selectedOffer) payload.set('offerId', selectedOffer.id);
     if (cvFile) payload.set('cv', cvFile);
@@ -953,6 +957,8 @@ export function CareersView() {
                     </p>
                   )}
                 </div>
+
+                <CaptchaWidget onToken={setCaptchaToken} />
 
                 {errorMessage && (
                   <div className="p-3 rounded-lg bg-red-100 border border-red-300 text-xs text-red-700 font-semibold">
