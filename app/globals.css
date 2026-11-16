@@ -188,57 +188,74 @@
   left: 0;
 }
 
+/* Curseur « Monogramme vivant » (logo-ags-mobile / logo-ags-mobile-light) */
+.site-cursor {
+  --cursor-mark: #512a03;
+  --cursor-halo: rgba(255, 246, 226, 0.75);
+}
+
+.site-cursor[data-variant="light"] {
+  --cursor-mark: #fff6e2;
+  --cursor-halo: rgba(26, 14, 1, 0.45);
+}
+
 .site-cursor-ring {
   width: 2.75rem;
   height: 2.75rem;
+  filter: drop-shadow(0 0 1px var(--cursor-halo));
 }
 
-.contour {
+.cursor-frame {
   fill: none;
-  stroke-linecap: round;
-  transition: stroke 0.3s ease, stroke-dasharray 0.35s ease;
+  stroke: var(--cursor-mark);
+  stroke-width: 5;
+  transition: stroke 0.25s ease;
 }
 
-.contour-ground {
+.cursor-a {
+  fill: var(--cursor-mark);
+  /* Masqué au repos, révélé de bas en haut au survol d'un lien. */
+  clip-path: inset(100% 0 0 0);
+  transition:
+    clip-path 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    fill 0.25s ease;
+}
+
+.site-cursor[data-hover="true"] .cursor-frame {
+  stroke: #da8500;
+}
+
+/* Au survol : monogramme complet, comme le logo (A brun ou crème, trapèze ocre), cadre ocre. */
+.site-cursor[data-hover="true"] .cursor-a {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Sur fond ocre (boutons principaux) : cadre et trapèze en brun, « A » crème. */
+.site-cursor[data-variant="accent"] {
+  --cursor-mark: #fff6e2;
+  --cursor-halo: rgba(81, 42, 3, 0.35);
+}
+
+.site-cursor[data-variant="accent"] .cursor-frame,
+.site-cursor[data-variant="accent"][data-hover="true"] .cursor-frame {
   stroke: #512a03;
-  stroke-width: 3;
-  stroke-dasharray: 70 30;
 }
 
-.contour-light {
-  stroke: #fff6e2;
-  stroke-width: 1.25;
-  stroke-dasharray: 70 30;
+.site-cursor[data-variant="accent"] .site-cursor-core {
+  color: #512a03;
 }
 
-.contour-inner.contour-ground {
-  stroke-width: 2.4;
-  stroke-dasharray: 46 54;
-}
-
-.contour-inner.contour-light {
-  stroke-width: 1;
-  stroke-dasharray: 46 54;
-}
-
-.contour-north {
-  fill: none;
-  stroke: #da8500;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-
-.site-cursor[data-hover="true"] .contour-ground,
-.site-cursor[data-hover="true"] .contour-light {
-  stroke: #da8500;
-  stroke-dasharray: 100 0;
-}
-
+/* Trapèze ocre : point de clic, toujours ocre comme sur les deux logos. */
 .site-cursor-core {
-  width: 0.45rem;
+  width: 0.8rem;
   height: 0.45rem;
-  background: #da8500;
-  box-shadow: 0 0 0 1px rgba(255, 246, 226, 0.85);
+  color: #da8500;
+  filter: drop-shadow(0 0 1px var(--cursor-halo));
+  transition: transform 0.12s ease-out;
+}
+
+.site-cursor-core polygon {
+  fill: currentColor;
 }
 
 .territory-sky {
