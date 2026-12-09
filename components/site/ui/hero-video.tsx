@@ -1,5 +1,6 @@
 "use client"
 
+import { assetPath } from "@/lib/asset-path"
 import { useEffect, useLayoutEffect, useRef } from "react"
 
 type HeroVideoProps = {
@@ -35,7 +36,7 @@ export function HeroVideo({ src, poster, className }: HeroVideoProps) {
       ([entry]) => {
         if (entry.isIntersecting) {
           if (!video.currentSrc) {
-            video.src = src
+            video.src = assetPath(src)
             video.load()
           }
           void video.play().catch(() => undefined)
@@ -64,7 +65,7 @@ export function HeroVideo({ src, poster, className }: HeroVideoProps) {
       muted
       playsInline
       preload="metadata"
-      poster={poster}
+      poster={assetPath(poster)}
       className={className}
     />
   )

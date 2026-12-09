@@ -1,5 +1,6 @@
 'use client';
 
+import { assetPath } from '@/lib/asset-path';
 import { HeroVideo } from '@/components/site/ui/hero-video';
 import React, { useState } from 'react';
 import { useSiteNavigate } from '@/components/site/use-site-navigate';
@@ -183,7 +184,7 @@ export function ProjectsView() {
                 <div>
                   <div className="relative h-56 overflow-hidden">
                     <img
-                      src={project.image}
+                      src={assetPath(project.image)}
                       alt={project.title}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       loading="lazy"

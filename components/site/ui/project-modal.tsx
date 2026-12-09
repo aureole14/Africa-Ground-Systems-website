@@ -1,5 +1,6 @@
 'use client';
 
+import { assetPath } from '@/lib/asset-path';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { Project } from '@/data/site/projects';
@@ -79,7 +80,7 @@ export function ProjectModal({ project, onClose, onNavigateToContact }: ProjectM
               <img
                 loading="lazy"
                 decoding="async"
-                src={project.image}
+                src={assetPath(project.image)}
                 alt={project.title}
                 className="w-full h-full object-cover"
               />

@@ -1,4 +1,11 @@
+import path from "node:path";
 import type { NextConfig } from "next";
+
+// Mode « vitrine statique » (GitHub Pages) : STATIC_EXPORT=true.
+// Hors de ce mode, la configuration serveur complète ci-dessous s'applique telle quelle.
+const isStaticExport = process.env.STATIC_EXPORT === "true";
+// Le site GitHub Pages d'un dépôt est servi sous /<nom-du-dépôt>.
+const basePath = isStaticExport && process.env.USE_BASE_PATH === "true" ? "/Africa-Ground-Systems-website" : "";
 
 const isProd = process.env.NODE_ENV === "production";
 // CAPTCHA Turnstile (facultatif) : autorise son script et sa fenêtre s'il est configuré.
@@ -40,7 +47,7 @@ const allowedOrigins = (process.env.SERVER_ACTIONS_ALLOWED_ORIGINS ?? "")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
-const nextConfig: NextConfig = {
+const serverConfig: NextConfig = {
   // Ne pas annoncer la technologie utilisée (en-tête X-Powered-By).
   poweredByHeader: false,
   async headers() {
@@ -72,6 +79,44 @@ const nextConfig: NextConfig = {
       },
     },
   },
+};
+
+// Vitrine statique : pas d'en-têtes, de redirections ni de Server Actions
+// (impossibles sans serveur). Deux modules serveur utilisés par les pages
+// publiques sont remplacés : les 2 actions des formulaires (lib/actions.static.ts)
+// et la lecture du contenu (lib/store.static.ts, figée au build).
+// L'administration est retirée du build par la CI.
+const staticAlias = {
+  "@/lib/actions": "./lib/actions.static.ts",
+  "@/lib/store": "./lib/store.static.ts",
+};
+
+const staticConfig: NextConfig = {
+  output: "export",
+  trailingSlash: true,
+  images: { unoptimized: true },
+  ...(basePath ? { basePath } : {}),
+  poweredByHeader: false,
+  turbopack: {
+    rules: serverConfig.turbopack?.rules,
+    resolveAlias: staticAlias,
+  },
+  // Pour un éventuel build webpack (`next build --webpack`).
+  webpack(config) {
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      ...Object.fromEntries(
+        Object.entries(staticAlias).map(([from, to]) => [`${from}$`, path.resolve(process.cwd(), to)]),
+      ),
+    };
+    return config;
+  },
+};
+
+const nextConfig: NextConfig = {
+  ...(isStaticExport ? staticConfig : serverConfig),
+  // Préfixe des fichiers de public/ (vidéos, images) côté client : voir lib/asset-path.ts.
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
 };
 
 export default nextConfig;

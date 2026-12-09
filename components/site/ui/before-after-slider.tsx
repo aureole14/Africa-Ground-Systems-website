@@ -1,5 +1,6 @@
 'use client';
 
+import { assetPath } from '@/lib/asset-path';
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 
 interface BeforeAfterSliderProps {
@@ -97,7 +98,7 @@ export function BeforeAfterSlider({
     >
       {/* AFTER IMAGE (Background / Full view) */}
       <img
-        src={afterImage}
+        src={assetPath(afterImage)}
         alt={afterLabel}
         className="absolute inset-0 h-full w-full object-cover"
         loading="lazy"
@@ -112,7 +113,7 @@ export function BeforeAfterSlider({
         style={{ width: `${sliderPosition}%` }}
       >
         <img
-          src={beforeImage}
+          src={assetPath(beforeImage)}
           alt={beforeLabel}
           className="absolute inset-0 h-full w-full object-cover object-left"
           style={{ width: containerWidth ? `${containerWidth}px` : '100%', maxWidth: 'none' }}

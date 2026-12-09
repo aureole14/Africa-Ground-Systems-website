@@ -1,5 +1,6 @@
 'use client';
 
+import { assetPath } from '@/lib/asset-path';
 import { HeroVideo } from '@/components/site/ui/hero-video';
 import React from 'react';
 import { useSiteNavigate } from '@/components/site/use-site-navigate';
@@ -150,7 +151,7 @@ export function AboutView() {
                 <img
                   loading="lazy"
                   decoding="async"
-                  src="/images/site/pexels-35246303.jpg"
+                  src={assetPath("/images/site/pexels-35246303.jpg")}
                   alt="Équipe technique AGS sur le terrain"
                   className="w-full h-80 object-cover transition-transform duration-700 group-hover:scale-105"
                 />

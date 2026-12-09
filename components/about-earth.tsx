@@ -1,5 +1,6 @@
 "use client"
 
+import { assetPath } from "@/lib/asset-path"
 import Image from "next/image"
 import Link from "next/link"
 import { useLayoutEffect, useRef } from "react"
@@ -200,7 +201,7 @@ export function AboutEarth() {
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="about-zoom absolute inset-0 origin-center">
           <Image
-            src="/images/preview-infrastructures-sportives.jpg"
+            src={assetPath("/images/preview-infrastructures-sportives.jpg")}
             alt=""
             fill
             sizes="100vw"
@@ -247,7 +248,7 @@ export function AboutEarth() {
                 <span className="core-ring-reverse absolute -inset-6 rounded-full border border-[#fff6e2]/25" />
                 <span className="relative grid size-24 place-items-center overflow-hidden rounded-full border border-white/30 bg-[#512a03]/80 shadow-[0_0_40px_rgba(218,133,0,0.28)] sm:size-28 lg:bg-[#512a03]/55 lg:backdrop-blur-md">
                   <Image
-                    src="/brand/logo-ags-mobile-light.png"
+                    src={assetPath("/brand/logo-ags-mobile-light.png")}
                     alt=""
                     width={153}
                     height={153}
@@ -286,7 +287,7 @@ export function AboutEarth() {
                   <Link href={pole.href} className="pole-link group">
                     <span className={cn("pole-photo", `is-${pole.photoSide}`)}>
                       <Image
-                        src={pole.photo}
+                        src={assetPath(pole.photo)}
                         alt=""
                         fill
                         sizes="(min-width: 1024px) 180px, 100vw"

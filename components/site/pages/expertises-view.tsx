@@ -1,5 +1,6 @@
 'use client';
 
+import { assetPath } from '@/lib/asset-path';
 import { HeroVideo } from '@/components/site/ui/hero-video';
 import React, { useEffect, useState } from 'react';
 import { useSiteNavigate } from '@/components/site/use-site-navigate';
@@ -242,7 +243,7 @@ export function ExpertisesView() {
                 <img
                   loading="lazy"
                   decoding="async"
-                  src={currentPole.image}
+                  src={assetPath(currentPole.image)}
                   alt={currentPole.title}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />

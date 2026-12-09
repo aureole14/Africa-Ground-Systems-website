@@ -1,5 +1,6 @@
 'use client';
 
+import { assetPath } from '@/lib/asset-path';
 import Image from 'next/image';
 import { HeroVideo } from '@/components/site/ui/hero-video';
 import { headerHeightPx } from '@/components/site/ui/header-offset';
@@ -404,7 +405,7 @@ export function EngagementsView() {
                 <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
                   {/* Photo locale optimisée (formats et tailles adaptés à l'écran). */}
                   <Image
-                    src={pillar.image}
+                    src={assetPath(pillar.image)}
                     alt={pillar.alt}
                     fill
                     sizes="(min-width: 1280px) 1280px, 100vw"

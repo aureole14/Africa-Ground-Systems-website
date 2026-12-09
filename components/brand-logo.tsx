@@ -1,3 +1,4 @@
+import { assetPath } from "@/lib/asset-path"
 import Image from "next/image"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
@@ -27,7 +28,7 @@ export function BrandLogo({
     >
       {/* Petit écran : Fichier 9 */}
       <Image
-        src={mobileSrc}
+        src={assetPath(mobileSrc)}
         alt="AGS — Africa Ground Systems"
         width={153}
         height={153}
@@ -39,7 +40,7 @@ export function BrandLogo({
       />
       {/* Grand écran : Fichier 10 */}
       <Image
-        src={desktopSrc}
+        src={assetPath(desktopSrc)}
         alt="AGS — Africa Ground Systems"
         width={413}
         height={107}

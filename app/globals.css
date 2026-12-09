@@ -169,26 +169,26 @@
      même « A », trapèze agrandi. */
   html[data-cursor-tone="sombre"],
   html[data-cursor-tone="sombre"] * {
-    cursor: url("/cursor/ags-sombre.png") 3 5, auto;
-    cursor: image-set(url("/cursor/ags-sombre.png") 1x, url("/cursor/ags-sombre@2x.png") 2x) 3 5, auto;
+    cursor: url("../public/cursor/ags-sombre.png") 3 5, auto;
+    cursor: image-set(url("../public/cursor/ags-sombre.png") 1x, url("../public/cursor/ags-sombre@2x.png") 2x) 3 5, auto;
   }
 
   html[data-cursor-tone="sombre"] :is(a, button, summary, label, select, input[type="file"], input[type="checkbox"], input[type="radio"], [role="button"], [role="link"]),
   html[data-cursor-tone="sombre"] :is(a, button, summary, label, [role="button"], [role="link"]) * {
-    cursor: url("/cursor/ags-sombre-survol.png") 3 5, pointer;
-    cursor: image-set(url("/cursor/ags-sombre-survol.png") 1x, url("/cursor/ags-sombre-survol@2x.png") 2x) 3 5, pointer;
+    cursor: url("../public/cursor/ags-sombre-survol.png") 3 5, pointer;
+    cursor: image-set(url("../public/cursor/ags-sombre-survol.png") 1x, url("../public/cursor/ags-sombre-survol@2x.png") 2x) 3 5, pointer;
   }
 
   html[data-cursor-tone="clair"],
   html[data-cursor-tone="clair"] * {
-    cursor: url("/cursor/ags-clair.png") 3 5, auto;
-    cursor: image-set(url("/cursor/ags-clair.png") 1x, url("/cursor/ags-clair@2x.png") 2x) 3 5, auto;
+    cursor: url("../public/cursor/ags-clair.png") 3 5, auto;
+    cursor: image-set(url("../public/cursor/ags-clair.png") 1x, url("../public/cursor/ags-clair@2x.png") 2x) 3 5, auto;
   }
 
   html[data-cursor-tone="clair"] :is(a, button, summary, label, select, input[type="file"], input[type="checkbox"], input[type="radio"], [role="button"], [role="link"]),
   html[data-cursor-tone="clair"] :is(a, button, summary, label, [role="button"], [role="link"]) * {
-    cursor: url("/cursor/ags-clair-survol.png") 3 5, pointer;
-    cursor: image-set(url("/cursor/ags-clair-survol.png") 1x, url("/cursor/ags-clair-survol@2x.png") 2x) 3 5, pointer;
+    cursor: url("../public/cursor/ags-clair-survol.png") 3 5, pointer;
+    cursor: image-set(url("../public/cursor/ags-clair-survol.png") 1x, url("../public/cursor/ags-clair-survol@2x.png") 2x) 3 5, pointer;
   }
 
   html[data-cursor-tone] :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="submit"], [type="button"]), textarea, [contenteditable="true"]) {
@@ -1210,14 +1210,14 @@ h1 {
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(100% + var(--frise-w));
-  background-image: url("/brand/frise-ags.svg");
+  background-image: url("../public/brand/frise-ags.svg");
   background-repeat: repeat-x;
   background-size: var(--frise-w) var(--frise-h);
   will-change: transform;
 }
 
 .ags-frise[data-variant="claire"] .ags-frise-piste {
-  background-image: url("/brand/frise-ags-claire.svg");
+  background-image: url("../public/brand/frise-ags-claire.svg");
 }
 
 /* Bande pleine largeur : extrémités en fondu, défilement très lent. */
@@ -1286,8 +1286,8 @@ h1 {
 .ags-frise-filigrane {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: url("/brand/frise-ags-filigrane.svg");
-  mask-image: url("/brand/frise-ags-filigrane.svg");
+  -webkit-mask-image: url("../public/brand/frise-ags-filigrane.svg");
+  mask-image: url("../public/brand/frise-ags-filigrane.svg");
   -webkit-mask-repeat: repeat;
   mask-repeat: repeat;
   -webkit-mask-size: calc(64px * 2.1439) 64px;

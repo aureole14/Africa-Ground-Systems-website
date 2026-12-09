@@ -1,5 +1,6 @@
 "use client"
 
+import { assetPath } from "@/lib/asset-path"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
@@ -48,7 +49,7 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
     const slide = slides[step]
     if (!video || !slide || loadedRef.current[step]) return
     loadedRef.current[step] = true
-    video.src = slide.video
+    video.src = assetPath(slide.video)
     video.load()
   }
 
@@ -194,7 +195,7 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
             loop
             playsInline
             preload="none"
-            poster={item.poster}
+            poster={assetPath(item.poster)}
             aria-hidden
           />
         ))}
