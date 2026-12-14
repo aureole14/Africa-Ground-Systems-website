@@ -110,7 +110,7 @@ export function ExpertisesView() {
       <section data-header="overlay" className="relative min-h-svh flex flex-col justify-between bg-black text-white overflow-hidden pt-[calc(var(--header-h)+2rem)] pb-8">
         {/* Fullscreen Background Video - Sports Engineering & Turf Science */}
         <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
-          <HeroVideo src="/videos/sports_turf_field-web.mp4" poster="/videos/sports_turf_field_poster.jpg" className="w-full h-full object-cover scale-105" />
+          <HeroVideo src="/videos/construction_earthwork-web.mp4" poster="/videos/construction_earthwork_poster.jpg" className="w-full h-full object-cover scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/40" />
           <div className="absolute inset-0 bg-black/25" />
         </div>

@@ -13,6 +13,7 @@ import {
   constellation,
   countries,
   countryCount,
+  countryMaps,
   countryShapes,
   madagascarPath,
   ringSize,
@@ -183,7 +184,7 @@ export function TerritoryExplorer() {
   }
 
   function openCity(next: City) {
-    travel({ x: next.x, y: next.y }, () => {
+    travel(country ? stagePoint(country, next) : { x: next.x, y: next.y }, () => {
       setCity(next)
       setHoveredProject(null)
       setLevel("city")
@@ -370,6 +371,21 @@ function Continent({ onOpen }: { onOpen: (country: Country) => void }) {
   )
 }
 
+// Dimensions de la carte réelle d'un pays sur le plateau (en %), plateau au format 400/460.
+const MAP_WIDTH = 80
+const MAP_CENTER_Y = 56
+
+/** Position d'une ville en % du plateau (les villes d'une carte réelle sont en % de la carte). */
+function stagePoint(country: Country, city: City) {
+  const map = countryMaps[country.id]
+  if (!map) return { x: city.x, y: city.y }
+  const height = MAP_WIDTH * (map.height / map.width) * (400 / 460)
+  return {
+    x: 50 - MAP_WIDTH / 2 + (city.x * MAP_WIDTH) / 100,
+    y: MAP_CENTER_Y - height / 2 + (city.y * height) / 100,
+  }
+}
+
 function CountryView({
   country,
   hovered,
@@ -381,18 +397,9 @@ function CountryView({
   onHover: (city: City | null) => void
   onOpen: (city: City) => void
 }) {
+  const map = countryMaps[country.id]
   const shape = countryShapes[country.id]
-  return (
-    <>
-      <svg viewBox="0 0 200 250" className="absolute inset-[10%] h-[80%] w-[80%]">
-        <path d={shape} className="territory-fill" />
-        <path d={shape} className="territory-coast" fill="none" />
-      </svg>
-      <p className="absolute top-0 left-0">
-        <span className="territory-label block font-heading text-2xl sm:text-3xl">{country.name}</span>
-        <span className="text-sm text-[#da8500]">{countryCount(country)} réalisations</span>
-      </p>
-      {country.cities.map((item) => (
+  const pins = country.cities.map((item) => (
         <button
           key={item.id}
           type="button"
@@ -411,8 +418,40 @@ function CountryView({
             <span> {item.projects.length}</span>
           </span>
         </button>
-      ))}
-      {hovered ? <CityPreview city={hovered} /> : null}
+      ))
+
+  return (
+    <>
+      {map ? (
+        // Carte réelle : les villes sont placées en % de la carte elle-même.
+        <div
+          className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2"
+          style={{ top: `${MAP_CENTER_Y}%`, width: `${MAP_WIDTH}%`, aspectRatio: `${map.width} / ${map.height}` }}
+        >
+          <svg viewBox={`0 0 ${map.width} ${map.height}`} className="absolute inset-0 size-full" aria-hidden>
+            <path d={map.path} className="territory-fill" />
+            <path d={map.path} className="territory-coast" fill="none" strokeLinejoin="round" />
+          </svg>
+          <span className="territory-label pointer-events-none absolute right-[2%] -bottom-[4%] text-[0.7rem] italic opacity-60">
+            Golfe de Guinée
+          </span>
+          {pins}
+          {hovered ? <CityPreview city={hovered} /> : null}
+        </div>
+      ) : (
+        <>
+          <svg viewBox="0 0 200 250" className="absolute inset-[10%] h-[80%] w-[80%]">
+            <path d={shape} className="territory-fill" />
+            <path d={shape} className="territory-coast" fill="none" />
+          </svg>
+          {pins}
+          {hovered ? <CityPreview city={hovered} /> : null}
+        </>
+      )}
+      <p className="absolute top-0 left-0">
+        <span className="territory-label block font-heading text-2xl sm:text-3xl">{country.name}</span>
+        <span className="text-sm text-[#da8500]">{countryCount(country)} réalisations</span>
+      </p>
     </>
   )
 }
