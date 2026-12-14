@@ -197,7 +197,7 @@ export function EngagementsView() {
           ========================================================================= */}
       <section data-header="overlay" className="relative min-h-svh flex flex-col justify-between bg-black text-white overflow-hidden pt-[calc(var(--header-h)+2rem)] pb-8">
         <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
-          <HeroVideo src="/videos/environnement-hydraulique.mp4" poster="/images/preview-environnement-hydraulique.jpg" className="w-full h-full object-cover scale-105" />
+          <HeroVideo src="/videos/engagements-semis.mp4" poster="/videos/engagements-semis_poster.jpg" className="w-full h-full object-cover scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/40" />
           <div className="absolute inset-0 bg-black/25" />
         </div>

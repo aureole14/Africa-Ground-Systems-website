@@ -59,7 +59,7 @@ export function AboutView() {
           ========================================================================= */}
       <section data-header="overlay" className="relative min-h-svh flex flex-col justify-center bg-black text-white overflow-hidden pt-[calc(var(--header-h)+2rem)] pb-10">
         <div className="absolute inset-0 w-full h-full overflow-hidden" aria-hidden="true">
-          <HeroVideo src="/videos/pepiniere-genie-vegetal.mp4" poster="/images/preview-pepiniere-genie-vegetal.jpg" className="w-full h-full object-cover scale-105" />
+          <HeroVideo src="/videos/a-propos-savane.mp4" poster="/videos/a-propos-savane_poster.jpg" className="w-full h-full object-cover scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/40" />
           <div className="absolute inset-0 bg-black/25" />
         </div>
