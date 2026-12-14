@@ -215,7 +215,7 @@ export function TerritoryExplorer() {
       ref={rootRef}
       id="realisations"
       aria-labelledby="realisations-titre"
-      data-header={night ? "overlay" : "solid"}
+      data-header={night ? "dark" : "solid"}
       className={cn(
         "territory relative overflow-hidden text-[#512a03]",
         ready && "is-ready",

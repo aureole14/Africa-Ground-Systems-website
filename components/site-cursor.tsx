@@ -39,7 +39,8 @@ function toneFor(target: Element | null, x: number, y: number): "clair" | "sombr
     }
     const rgb = parseColor(getComputedStyle(el).backgroundColor)
     if (rgb) return luminance(rgb) < 0.45 ? "clair" : "sombre"
-    if (el.getAttribute("data-header") === "overlay") return "clair"
+    const zone = el.getAttribute("data-header")
+    if (zone === "overlay" || zone === "dark") return "clair"
   }
   return "sombre"
 }

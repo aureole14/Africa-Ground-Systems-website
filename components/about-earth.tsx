@@ -195,7 +195,7 @@ export function AboutEarth() {
       ref={sectionRef}
       id="a-propos"
       aria-labelledby="a-propos-titre"
-      data-header="overlay"
+      data-header="dark"
       className="about-earth relative isolate min-h-[100svh] text-[#fff6e2]"
     >
       <div className="pointer-events-none absolute inset-0 overflow-hidden">

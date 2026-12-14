@@ -11,6 +11,14 @@ import { cn } from "@/lib/utils"
 // Liste de liens partagée (header, menu mobile, footer) : voir lib/navigation.ts
 const links = mainNavLinks
 
+type HeaderTone = "clear" | "dark" | "solid"
+
+function toneOf(value: string | undefined): HeaderTone {
+  if (value === "solid") return "solid"
+  if (value === "dark") return "dark"
+  return "clear"
+}
+
 function closeMenu(node: HTMLElement) {
   node.closest("details")?.removeAttribute("open")
 }
@@ -21,9 +29,12 @@ export function HeaderNav({ name: _name }: { name: string }) {
   const menuRef = useRef<HTMLDetailsElement>(null)
   const onHome = pathname === "/"
   // Toutes les pages publiques s'ouvrent sur une image ou une vidéo : le header
-  // démarre transparent puis prend sa couleur hors des zones data-header="overlay".
-  const [solid, setSolid] = useState(false)
-  const light = !solid
+  // démarre transparent puis prend sa couleur selon la zone survolée :
+  // data-header="overlay" → transparent, "dark" → brun flouté, "solid" → crème.
+  const [tone, setTone] = useState<HeaderTone>("clear")
+  const light = tone !== "solid"
+  // Accueil : la barre se cache en descendant et réapparaît en remontant.
+  const [hidden, setHidden] = useState(false)
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -35,23 +46,44 @@ export function HeaderNav({ name: _name }: { name: string }) {
 
   useEffect(() => {
     let frame = 0
+    let lastY = window.scrollY
 
     const update = () => {
       frame = 0
+      const header = headerRef.current
+      const height = header?.offsetHeight ?? 92
       // Zones relues à chaque calcul : la page affichée peut changer (navigation).
+      // Ligne de lecture fixe (bas de la barre visible), même quand elle est masquée.
       const zones = document.querySelectorAll<HTMLElement>("[data-header]")
-      const line = (headerRef.current?.getBoundingClientRect().bottom ?? 92) + 2
-      // Accueil : transparent par défaut (comportement d'origine).
-      // Autres pages : couleur par défaut, transparent sur les zones « overlay ».
-      let next = !onHome
+      const line = height + 2
+      // Hors zone : brun flouté sur l'accueil (dont le pied de page), crème ailleurs.
+      let next: HeaderTone = onHome ? "dark" : "solid"
       for (const zone of zones) {
         const rect = zone.getBoundingClientRect()
         if (rect.top <= line && rect.bottom > line) {
-          next = zone.dataset.header === "solid"
+          next = toneOf(zone.dataset.header)
           break
         }
       }
-      setSolid((current) => (current === next ? current : next))
+      setTone((current) => (current === next ? current : next))
+
+      if (!onHome) {
+        setHidden(false)
+        return
+      }
+      const y = window.scrollY
+      const delta = y - lastY
+      const keepVisible =
+        y < height ||
+        menuRef.current?.open === true ||
+        (header?.contains(document.activeElement) ?? false)
+      if (keepVisible || delta < -8) {
+        setHidden(false)
+        lastY = y
+      } else if (delta > 8) {
+        setHidden(true)
+        lastY = y
+      }
     }
 
     const onScroll = () => {
@@ -75,11 +107,13 @@ export function HeaderNav({ name: _name }: { name: string }) {
   return (
     <header
       ref={headerRef}
+      onFocus={() => setHidden(false)}
       className={cn(
-        "fixed inset-x-0 top-0 z-50 w-full transition-[background-color,border-color] duration-300",
-        light
-          ? "border-b border-transparent bg-transparent"
-          : "border-b border-ags-brown/8 bg-ags-cream/95 backdrop-blur-md",
+        "fixed inset-x-0 top-0 z-50 w-full transition-[background-color,border-color,transform] duration-300 motion-reduce:transition-none",
+        tone === "clear" && "border-b border-transparent bg-transparent",
+        tone === "dark" && "border-b border-white/10 bg-[#371b02]/85 backdrop-blur-md",
+        tone === "solid" && "border-b border-ags-brown/8 bg-ags-cream/95 backdrop-blur-md",
+        hidden && "-translate-y-full",
       )}
     >
       <div className="mx-auto flex h-[5.25rem] max-w-[92rem] items-center gap-4 px-5 sm:px-8 lg:h-[5.75rem] lg:gap-4 lg:px-10 xl:gap-6 lg:max-[1099px]:gap-3">

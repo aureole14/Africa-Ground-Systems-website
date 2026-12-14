@@ -91,7 +91,7 @@ export async function HomePage() {
       <section
         id="engagements"
         aria-labelledby="engagements-titre"
-        data-header="overlay"
+        data-header="dark"
         className="relative scroll-mt-24 bg-ags-brown text-ags-cream"
       >
         <div
