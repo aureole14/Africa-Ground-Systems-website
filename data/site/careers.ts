@@ -15,7 +15,7 @@ export const jobOffersData: JobOffer[] = [
     id: 'conducteur-travaux-sport',
     title: 'Conducteur de Travaux — Infrastructures Sportives',
     department: 'Pôle Sport',
-    location: 'Abidjan (avec déplacements sous-région)',
+    location: 'Grand-Bassam (avec déplacements sur les chantiers)',
     contractType: 'CDI',
     experienceLevel: '3 à 5 ans d’expérience',
     description:
@@ -36,7 +36,7 @@ export const jobOffersData: JobOffer[] = [
     id: 'ingenieur-agronome-paysagiste',
     title: 'Ingénieur Agronome & Paysagiste — Espaces Vivants',
     department: 'Pôle Paysage & Environnement',
-    location: 'Dakar (avec déplacements sous-région)',
+    location: 'Grand-Bassam (avec déplacements sur les chantiers)',
     contractType: 'CDI',
     experienceLevel: '3+ ans d’expérience',
     description:
@@ -57,7 +57,7 @@ export const jobOffersData: JobOffer[] = [
     id: 'chef-equipe-hydraulique-arrosage',
     title: 'Chef d’Équipe — Réseaux Hydrauliques & Arrosage Automatisé',
     department: 'Pôle Technique',
-    location: 'Abidjan & Dakar',
+    location: 'Grand-Bassam',
     contractType: 'CDI',
     experienceLevel: '2 à 4 ans d’expérience',
     description:
@@ -78,7 +78,7 @@ export const jobOffersData: JobOffer[] = [
     id: 'geometre-topographe-3d',
     title: 'Géomètre Topographe — Nivellement Laser & 3D',
     department: 'Pôle Technique',
-    location: 'Abidjan (avec déplacements sous-région)',
+    location: 'Grand-Bassam (avec déplacements sur les chantiers)',
     contractType: 'CDI',
     experienceLevel: '2 à 5 ans d’expérience',
     description:
@@ -99,7 +99,7 @@ export const jobOffersData: JobOffer[] = [
     id: 'responsable-pepiniere-vegetale',
     title: 'Responsable Pépinière & Production Végétale',
     department: 'Pôle Paysage & Environnement',
-    location: 'Dakar',
+    location: 'Grand-Bassam',
     contractType: 'CDI',
     experienceLevel: '3+ ans d’expérience',
     description:
@@ -120,7 +120,7 @@ export const jobOffersData: JobOffer[] = [
     id: 'operateur-engins-terrassement-precision',
     title: 'Opérateur d’Engins de Terrassement de Précision',
     department: 'Pôle Sport',
-    location: 'Abidjan & Dakar',
+    location: 'Grand-Bassam',
     contractType: 'CDI',
     experienceLevel: '3 à 5 ans d’expérience',
     description:
@@ -141,7 +141,7 @@ export const jobOffersData: JobOffer[] = [
     id: 'charge-etudes-techniques-chiffrage',
     title: 'Chargé d’Études Techniques & Chiffrage',
     department: 'Bureau d’Études',
-    location: 'Abidjan',
+    location: 'Grand-Bassam',
     contractType: 'CDI',
     experienceLevel: '3 à 5 ans d’expérience',
     description:
@@ -162,7 +162,7 @@ export const jobOffersData: JobOffer[] = [
     id: 'responsable-qse-chantiers',
     title: 'Responsable Qualité, Sécurité & Environnement (QSE)',
     department: 'Direction Opérations & QSE',
-    location: 'Abidjan & Dakar',
+    location: 'Grand-Bassam',
     contractType: 'CDI',
     experienceLevel: '4+ ans d’expérience',
     description:
@@ -183,7 +183,7 @@ export const jobOffersData: JobOffer[] = [
     id: 'technicien-maintenance-terrains-golfs',
     title: 'Technicien Maintenance — Terrains Sportifs & Golfs',
     department: 'Pôle Sport',
-    location: 'Abidjan',
+    location: 'Grand-Bassam',
     contractType: 'CDI',
     experienceLevel: '2 à 4 ans d’expérience',
     description:

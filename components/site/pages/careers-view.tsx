@@ -230,7 +230,7 @@ export function CareersView() {
 
             <p className="text-sm sm:text-base md:text-lg text-white/90 leading-relaxed font-body max-w-2xl drop-shadow-sm">
               Rejoignez une communauté d’ingénieurs, conducteurs de travaux, agronomes et géomètres
-              dédiés à l’exécution d’infrastructures de premier ordre en Côte d’Ivoire et au Sénégal.
+              dédiés à l’exécution d’infrastructures de premier ordre en Côte d’Ivoire.
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-3.5">

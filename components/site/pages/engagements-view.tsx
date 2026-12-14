@@ -114,7 +114,7 @@ export function EngagementsView() {
       texte:
         'Nous croyons profondément en l’émergence d’une filière africaine d’ingénierie des sols et du sport. Sur chaque chantier, nous recrutons localement et formons des techniciens qui deviennent les garants de l’entretien pérenne des équipements.',
       actions: [
-        { text: 'Partenariats avec les pépinières et fournisseurs locaux à Abidjan et Dakar', icon: Handshake },
+        { text: 'Partenariats avec les pépinières et fournisseurs locaux en Côte d’Ivoire', icon: Handshake },
         { text: 'Transmission des savoirs en arrosage automatisé et conduite d’engins', icon: GraduationCap },
         { text: 'Création d’emplois stables et valorisation des savoir-faire du territoire', icon: Briefcase },
         { text: 'Accompagnement des maîtres d’ouvrage pour la gestion post-livraison', icon: Award },
@@ -507,7 +507,7 @@ export function EngagementsView() {
 
             <div className="md:col-span-4 flex items-center md:justify-end gap-3 text-xs font-mono text-[#6b5f54]">
               <BrandMotifUnit color="#512a03" accentColor="#da8500" width={48} height={18} />
-              <span>Abidjan · Dakar</span>
+              <span>Grand-Bassam · Côte d’Ivoire</span>
             </div>
           </div>
         </div>

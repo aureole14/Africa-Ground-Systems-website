@@ -85,7 +85,7 @@ export function ProjectsView() {
             </h1>
 
             <p className="text-sm sm:text-base md:text-lg text-white/90 leading-relaxed font-body max-w-2xl drop-shadow-sm">
-              Découvrez nos chantiers emblématiques en Côte d’Ivoire, au Sénégal et dans la sous-région :
+              Découvrez nos chantiers emblématiques en Côte d’Ivoire :
               stades de compétition internationale, centres de formation, parcours de golf et parcs paysagers durables.
             </p>
 

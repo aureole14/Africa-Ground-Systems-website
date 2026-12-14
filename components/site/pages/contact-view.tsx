@@ -183,15 +183,15 @@ export function ContactView({ prefilledProjectTitle }: ContactViewProps) {
                   Chaque aménagement commence par une écoute attentive.
                 </h2>
                 <p className="text-sm text-[#4a3a2c] mt-3 leading-relaxed font-body">
-                  Nos bureaux d’études basés à Abidjan et Dakar accompagnent les maîtres d’ouvrage publics,
-                  les promoteurs privés et les fédérations sportives dans toute la sous-région.
+                  Notre bureau d’études, basé à Grand-Bassam, accompagne les maîtres d’ouvrage publics,
+                  les promoteurs privés et les fédérations sportives partout en Côte d’Ivoire.
                 </p>
               </div>
 
               {/* Direct channels */}
               <div className="space-y-4 border-t border-[#e6dfd5] pt-6">
                 <a
-                  href="mailto:contact@ags-africa.com"
+                  href="mailto:info@africagroundsystems.com"
                   className="p-5 rounded-2xl bg-white border border-[#e6dfd5] flex items-center gap-4 hover:border-[#da8500] transition-colors shadow-xs group"
                 >
                   <div className="w-11 h-11 rounded-full bg-[#512a03] text-[#da8500] flex items-center justify-center shrink-0">
@@ -202,7 +202,7 @@ export function ContactView({ prefilledProjectTitle }: ContactViewProps) {
                       Par e-mail
                     </span>
                     <strong className="text-sm text-[#512a03] group-hover:text-[#da8500] transition-colors font-body">
-                      contact@ags-africa.com
+                      info@africagroundsystems.com
                     </strong>
                   </div>
                 </a>
@@ -231,28 +231,19 @@ export function ContactView({ prefilledProjectTitle }: ContactViewProps) {
               {/* Physical locations */}
               <div className="space-y-4 border-t border-[#e6dfd5] pt-6">
                 <div className="text-xs font-bold text-[#6b5f54] uppercase tracking-wider">
-                  Nos Pôles Régionaux :
+                  Notre implantation :
                 </div>
 
                 <div className="p-5 rounded-2xl bg-white border border-[#e6dfd5] space-y-1 shadow-xs card-tint-hover">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#512a03]">
                     <MapPin className="w-4 h-4 text-[#da8500]" />
-                    <span>Côte d’Ivoire — Abidjan</span>
+                    <span>Côte d’Ivoire — Grand-Bassam</span>
                   </div>
                   <p className="text-xs text-[#6b5f54] pl-6 font-body">
-                    Cocody Danga / Riviera, Abidjan · Tél : +225 01 23 45 67 89
+                    Grand-Bassam, Côte d’Ivoire · Tél : +225 01 23 45 67 89
                   </p>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-white border border-[#e6dfd5] space-y-1 shadow-xs card-tint-hover">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#512a03]">
-                    <MapPin className="w-4 h-4 text-[#da8500]" />
-                    <span>Sénégal — Dakar</span>
-                  </div>
-                  <p className="text-xs text-[#6b5f54] pl-6 font-body">
-                    Route des Almadies, Dakar · Tél : +221 77 123 45 67
-                  </p>
-                </div>
               </div>
 
               {/* Recruitment redirect notice */}

@@ -137,51 +137,6 @@ export const countries: Country[] = [
       ], 3),
     ],
   },
-  {
-    id: "senegal",
-    name: "Sénégal",
-    x: 12,
-    y: 34,
-    cities: [
-      city("Dakar", 24, 46, [
-        "Corniche paysagère",
-        "Stade urbain",
-        "Parc de la pointe",
-        "Golf des Almadies",
-        "Drainage côtier",
-        "Jardin de Ouakam",
-      ], 2),
-      city("Saint-Louis", 48, 18, ["Quais végétalisés", "Stade du fleuve", "Langue arborée"], 5),
-      city("Thiès", 46, 48, ["Plateau multisport", "Pépinière"], 7),
-      city("Ziguinchor", 42, 82, ["Parc du fleuve"], 8),
-    ],
-  },
-  {
-    id: "ghana",
-    name: "Ghana",
-    x: 34,
-    y: 39,
-    cities: [
-      city("Accra", 58, 74, [
-        "Parc de Ridge",
-        "Sols du stade",
-        "Drainage côtier",
-        "Plateau communautaire",
-      ], 1),
-      city("Kumasi", 44, 50, ["Jardin royal", "Terrain central"], 4),
-      city("Tamale", 50, 24, ["Stade nord", "Irrigation"], 6),
-    ],
-  },
-  {
-    id: "cameroun",
-    name: "Cameroun",
-    x: 46,
-    y: 48,
-    cities: [
-      city("Douala", 34, 58, ["Berges du Wouri", "Stade"], 2),
-      city("Yaoundé", 52, 42, ["Colline arborée", "Plateau sportif"], 5),
-    ],
-  },
 ]
 
 export function countryCount(country: Country) {
@@ -229,10 +184,4 @@ export const countryMaps: Partial<Record<string, CountryMap>> = {
 export const countryShapes: Record<string, string> = {
   "cote-divoire":
     "M78 22C108 16 142 24 156 52C168 82 162 118 170 156C178 196 168 226 142 236C112 246 78 232 58 200C40 168 36 124 48 84C58 52 62 30 78 22Z",
-  senegal:
-    "M96 28C132 22 158 48 150 84C166 96 156 132 148 168C140 206 118 230 86 222C58 214 36 184 28 146C18 112 22 86 48 64C62 48 74 34 96 28Z",
-  ghana:
-    "M70 24C108 18 146 36 152 74C158 116 150 162 156 204C140 228 96 236 64 214C40 196 28 156 34 112C40 70 48 34 70 24Z",
-  cameroun:
-    "M108 20C142 28 156 64 148 104C160 140 150 184 124 220C96 236 62 214 52 176C40 136 36 92 58 56C74 32 88 16 108 20Z",
 }

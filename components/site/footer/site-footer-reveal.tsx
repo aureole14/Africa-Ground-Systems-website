@@ -373,22 +373,14 @@ export function SiteFooterReveal({ controlledProgress }: FooterProps) {
                 }}
               >
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#da8500] mb-4 font-display">
-                  Bureaux & Contact
+                  Bureau & Contact
                 </h4>
                 <div className="space-y-3 text-xs text-[#f0e3d2]">
                   <div className="flex items-start gap-2.5">
                     <MapPin className="w-4 h-4 text-[#da8500] shrink-0 mt-0.5" />
                     <div>
                       <strong className="text-[#fff6e2] block">Côte d’Ivoire</strong>
-                      <span>Cocody Riviera, Abidjan</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5">
-                    <MapPin className="w-4 h-4 text-[#da8500] shrink-0 mt-0.5" />
-                    <div>
-                      <strong className="text-[#fff6e2] block">Sénégal</strong>
-                      <span>Les Almadies, Dakar</span>
+                      <span>Grand-Bassam</span>
                     </div>
                   </div>
 
@@ -398,21 +390,14 @@ export function SiteFooterReveal({ controlledProgress }: FooterProps) {
                       className="flex items-center gap-2 text-[#fff6e2] hover:text-[#da8500] transition-colors"
                     >
                       <Phone className="w-3.5 h-3.5 text-[#da8500]" />
-                      <span>CI : +225 01 23 45 67 89</span>
+                      <span>+225 01 23 45 67 89</span>
                     </a>
                     <a
-                      href="tel:+221771234567"
-                      className="flex items-center gap-2 text-[#fff6e2] hover:text-[#da8500] transition-colors"
-                    >
-                      <Phone className="w-3.5 h-3.5 text-[#da8500]" />
-                      <span>SN : +221 77 123 45 67</span>
-                    </a>
-                    <a
-                      href="mailto:contact@ags-africa.com"
+                      href="mailto:info@africagroundsystems.com"
                       className="flex items-center gap-2 text-[#fff6e2] hover:text-[#da8500] transition-colors"
                     >
                       <Mail className="w-3.5 h-3.5 text-[#da8500]" />
-                      <span>contact@ags-africa.com</span>
+                      <span>info@africagroundsystems.com</span>
                     </a>
                     <a
                       href="https://wa.me/2250123456789"

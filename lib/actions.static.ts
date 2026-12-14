@@ -4,7 +4,7 @@
 import type { ActionState } from "@/lib/action-state"
 
 /** Adresse proposée aux visiteurs de la version de démonstration. */
-export const DEMO_CONTACT_EMAIL = "contact@ags-africa.com"
+export const DEMO_CONTACT_EMAIL = "info@africagroundsystems.com"
 
 const DEMO_MESSAGE = `Version de démonstration : l'envoi en ligne est désactivé. Écrivez-nous à ${DEMO_CONTACT_EMAIL}.`
 

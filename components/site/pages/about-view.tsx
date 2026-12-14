@@ -225,19 +225,19 @@ export function AboutView() {
                 Ancrage Géographique
               </span>
               <h2 className="text-2xl sm:text-3xl font-display text-[#512a03] tracking-tight">
-                Deux pôles opérationnels pour rayonner sur tout le continent
+                Implantés à Grand-Bassam, présents sur toute la Côte d’Ivoire
               </h2>
               <p className="text-sm text-[#4a3a2c] leading-relaxed font-body">
-                Avec nos bureaux techniques et logistiques situés à <strong>Abidjan</strong> (Côte d’Ivoire)
-                et à <strong>Dakar</strong> (Sénégal), nos équipes d’ingénieurs, conducteurs de travaux et paysagistes
-                se mobilisent avec réactivité sur l’ensemble de l’Afrique de l’Ouest et centrale.
+                Depuis notre base technique et logistique de <strong>Grand-Bassam</strong> (Côte d’Ivoire),
+                nos équipes d’ingénieurs, conducteurs de travaux et paysagistes se mobilisent avec réactivité
+                sur les chantiers de tout le pays.
               </p>
 
               <div className="grid grid-cols-2 gap-4 pt-2">
                 <div className="p-5 rounded-2xl bg-white border border-[#e6dfd5] shadow-xs hover:-translate-y-1 transition-transform">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#512a03] mb-1">
                     <MapPin className="w-4 h-4 text-[#da8500]" />
-                    <span>Abidjan, Côte d’Ivoire</span>
+                    <span>Grand-Bassam, Côte d’Ivoire</span>
                   </div>
                   <p className="text-xs text-[#6b5f54] font-body">
                     Direction des opérations & Bureau d’études techniques
@@ -247,10 +247,10 @@ export function AboutView() {
                 <div className="p-5 rounded-2xl bg-white border border-[#e6dfd5] shadow-xs hover:-translate-y-1 transition-transform">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#512a03] mb-1">
                     <MapPin className="w-4 h-4 text-[#da8500]" />
-                    <span>Dakar, Sénégal</span>
+                    <span>Toute la Côte d’Ivoire</span>
                   </div>
                   <p className="text-xs text-[#6b5f54] font-body">
-                    Coordination sahélienne & Pépinières régionales
+                    Équipes mobiles sur les chantiers & Pépinières partenaires
                   </p>
                 </div>
               </div>
